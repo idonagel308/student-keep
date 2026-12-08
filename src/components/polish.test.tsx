@@ -30,3 +30,21 @@ describe("polish", () => {
     expect(renderToStaticMarkup(<ProgressRing pct={0} />).match(/<circle/g)).toHaveLength(1);
   });
 });
+
+// Found by break-ui at 320px with 200-character names.
+describe("worst-case data", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+
+  it("lets an unbreakable name wrap instead of scrolling the page sideways", () => {
+    expect(css).toMatch(/bdi[^{]*\{\s*overflow-wrap: anywhere;/);
+  });
+
+  it("never asks for a grid column wider than the screen", () => {
+    const wide = ui.filter((f) => /minmax\(\d+px, 1fr\)/.test(readFileSync(f, "utf8")));
+    expect(wide).toEqual([]);
+  });
+
+  it("lets the header controls wrap on very narrow screens", () => {
+    expect(css).toMatch(/\.nav \{[^}]*flex-wrap: wrap;/);
+  });
+});

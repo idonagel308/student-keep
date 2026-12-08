@@ -89,7 +89,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
               <div style={{ fontSize: "14.5px" }}>
                 <bdi>{c.name}</bdi>
                 {c.courseNumber && (
-                  <span style={{ color: "var(--color-neutral-600)" }}> · {c.courseNumber}</span>
+                  <span style={{ color: "var(--color-neutral-600)" }}> · <bdi>{c.courseNumber}</bdi></span>
                 )}
               </div>
               <div style={{ fontSize: "11.5px", color: "var(--color-neutral-600)", marginTop: 3 }}>
