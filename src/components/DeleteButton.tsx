@@ -1,6 +1,7 @@
 "use client";
 
 import { btnDanger } from "./ui";
+import { SubmitButton } from "./SubmitButton";
 
 export function DeleteButton({
   action,
@@ -27,9 +28,9 @@ export function DeleteButton({
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button type="submit" className={className ?? btnDanger} aria-label={ariaLabel}>
+      <SubmitButton className={className ?? btnDanger} aria-label={ariaLabel}>
         {label}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

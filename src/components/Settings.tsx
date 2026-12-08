@@ -5,6 +5,7 @@ import { Modal } from "@/components/Modal";
 import { ActionForm } from "@/components/ActionForm";
 import { logout, deleteAccount } from "@/app/actions/auth";
 import { DeleteButton } from "@/components/DeleteButton";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   setLanguage,
   setDegreeSettings,
@@ -112,15 +113,15 @@ export function Settings({
             <div style={{ display: "flex", gap: 8 }}>
               <form action={setLanguage}>
                 <input type="hidden" name="lang" value="en" />
-                <button type="submit" className={segStyle(lang === "en")}>
+                <SubmitButton className={segStyle(lang === "en")}>
                   {t(lang, "english")}
-                </button>
+                </SubmitButton>
               </form>
               <form action={setLanguage}>
                 <input type="hidden" name="lang" value="he" />
-                <button type="submit" className={segStyle(lang === "he")}>
+                <SubmitButton className={segStyle(lang === "he")}>
                   {t(lang, "hebrew")}
-                </button>
+                </SubmitButton>
               </form>
             </div>
             <p style={{ fontSize: "11.5px", color: "var(--color-neutral-500)", margin: "10px 0 0", lineHeight: 1.5 }}>
@@ -235,9 +236,9 @@ export function Settings({
                   )}
                 </ActionForm>
                 <form action={disconnectGoogleCalendar}>
-                  <button type="submit" className="btn btn-secondary btn-block" style={{ marginTop: 8 }}>
+                  <SubmitButton className="btn btn-secondary btn-block" style={{ marginTop: 8 }}>
                     {t(lang, "disconnectGoogle")}
-                  </button>
+                  </SubmitButton>
                 </form>
               </>
             )}
@@ -281,14 +282,13 @@ export function Settings({
               </div>
             </div>
             <form action={logout}>
-              <button
-                type="submit"
+              <SubmitButton
                 className="btn btn-secondary btn-block"
                 style={{ marginTop: 16, gap: 7, color: "var(--color-accent-2)" }}
               >
                 <LogoutIcon />
                 {t(lang, "logOut")}
-              </button>
+              </SubmitButton>
             </form>
           </div>
 

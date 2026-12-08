@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { scheduleLecturesWeekly } from "@/app/actions/lectures";
+import { SubmitButton } from "@/components/SubmitButton";
 import { t } from "@/lib/i18n/t";
 import type { Lang } from "@/lib/i18n/dictionary";
 
@@ -44,9 +45,9 @@ export function ScheduleWeeklyButton({
     >
       <input type="hidden" name="courseId" value={courseId} />
       <input type="date" name="startDate" aria-label={t(lang, "startDate")} required className="input" style={{ minHeight: 32, fontSize: 13 }} />
-      <button type="submit" className="btn btn-primary" style={{ fontSize: 12 }}>
+      <SubmitButton className="btn btn-primary" style={{ fontSize: 12 }}>
         {t(lang, "apply")}
-      </button>
+      </SubmitButton>
       <button
         type="button"
         onClick={() => setOpen(false)}

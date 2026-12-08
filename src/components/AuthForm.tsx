@@ -168,7 +168,7 @@ export function AuthForm({ mode, action, lang }: Props) {
       )}
 
       {state?.error && (
-        <div style={{ fontSize: "12.5px", color: "var(--color-accent-2)" }}>
+        <div role="alert" style={{ fontSize: "12.5px", color: "var(--color-accent-2)" }}>
           {state.error}
         </div>
       )}
