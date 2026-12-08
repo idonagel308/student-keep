@@ -27,18 +27,21 @@ export function ProgressRing({
           stroke="var(--color-neutral-300)"
           strokeWidth={stroke}
         />
-        <circle
-          cx={c}
-          cy={c}
-          r={r}
-          fill="none"
-          stroke={color ?? "var(--color-accent)"}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={dash}
-          transform={`rotate(-90 ${c} ${c})`}
-          style={{ transition: "stroke-dasharray 0.4s ease" }}
-        />
+        {/* a round cap would draw a dot even at 0 */}
+        {pct > 0 && (
+          <circle
+            cx={c}
+            cy={c}
+            r={r}
+            fill="none"
+            stroke={color ?? "var(--color-accent)"}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={dash}
+            transform={`rotate(-90 ${c} ${c})`}
+            style={{ transition: "stroke-dasharray 0.4s ease" }}
+          />
+        )}
       </svg>
       <div
         style={{

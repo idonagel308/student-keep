@@ -66,6 +66,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
           <Link
             key={c.id}
             href={`/courses/${c.id}`}
+            className="row-link"
             style={{
               display: "flex",
               alignItems: "center",
@@ -103,7 +104,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
         ))}
       </div>
       {list.length === 0 && (
-        <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+        <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
           {q ? t(lang, "noMatches") : t(lang, "noGrades")}
         </p>
       )}

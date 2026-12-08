@@ -43,9 +43,7 @@ export function Onboarding({ lang }: { lang: Lang }) {
       <div role="dialog" aria-modal="true" className="dialog">
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
           }}
         >

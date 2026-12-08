@@ -16,7 +16,7 @@ export default async function RequestsPage() {
   const pendingCount = requests.filter((r) => r.status === "pending").length;
 
   return (
-    <main className="animate-in" style={{ padding: "40px 0", maxWidth: 640 }}>
+    <main style={{ padding: "40px 0", maxWidth: 640 }}>
       <h1 style={{ fontSize: 28, margin: "0 0 24px" }}>Access requests</h1>
       {requests.length === 0 && <p>No open requests.</p>}
       {pendingCount > 1 && (

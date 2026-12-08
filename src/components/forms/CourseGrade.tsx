@@ -42,9 +42,7 @@ export function CourseGrade({
       <div style={{ flex: 1, minWidth: 130 }}>
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
             marginBottom: 8,
           }}

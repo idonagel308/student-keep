@@ -12,7 +12,6 @@ export default async function RequestAccessPage() {
 
   return (
     <main
-      className="animate-in"
       style={{
         minHeight: "60vh",
         display: "grid",
@@ -25,9 +24,7 @@ export default async function RequestAccessPage() {
       <div>
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
             marginBottom: 12,
           }}
