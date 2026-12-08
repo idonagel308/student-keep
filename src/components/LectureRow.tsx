@@ -59,7 +59,7 @@ export function LectureRow({
       </span>
 
       <span style={{ minWidth: 0, flex: 1 }}>
-        <bdi
+        <span
           style={{
             display: "block",
             fontSize: 14,
@@ -67,15 +67,15 @@ export function LectureRow({
             textDecoration: lecture.watched ? "line-through" : "none",
           }}
         >
-          {lecture.title || t(lang, "lectureNumber", lecture.number)}
-        </bdi>
+          <bdi>{lecture.title || t(lang, "lectureNumber", lecture.number)}</bdi>
+        </span>
         <span style={{ display: "block", fontSize: 11.5, color: "var(--color-neutral-500)", fontFeatureSettings: "'tnum' 1" }}>
-          {lecture.scheduledDate ? formatDate(lecture.scheduledDate) : t(lang, "noDate")}
+          {lecture.scheduledDate ? formatDate(lecture.scheduledDate, lang) : t(lang, "noDate")}
           {time && (
-            // Always left-to-right so "10:00–12:00" doesn't get reordered
-            // inside a right-to-left (Hebrew) page.
-            <span dir="ltr" style={{ marginInlineStart: 8 }}>
-              {time}
+            // Isolated left-to-right so "10:00–12:00" isn't reordered in Hebrew;
+            // the margin sits on the outer span so it follows the page direction.
+            <span style={{ marginInlineStart: 8 }}>
+              <bdi dir="ltr">{time}</bdi>
             </span>
           )}
         </span>
@@ -89,7 +89,7 @@ export function LectureRow({
             rel="noopener noreferrer"
             className="btn btn-ghost"
             style={{ fontSize: 11, gap: 5 }}
-            title={lecture.summaryFileName ?? "Summary PDF"}
+            title={lecture.summaryFileName ?? t(lang, "summary")}
           >
             <PdfIcon />
             {t(lang, "summary")}

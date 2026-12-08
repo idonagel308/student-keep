@@ -62,7 +62,7 @@ export function SemesterForm({
                     name="name"
                     required
                     defaultValue={initial?.name}
-                    placeholder="e.g. Spring 2026"
+                    placeholder={t(lang, "phSemester")}
                     className={inputClass}
                   />
                 </div>

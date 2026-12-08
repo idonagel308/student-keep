@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { format } from "date-fns";
+import { formatDayMonth } from "@/lib/format";
 import { toggleLecture } from "@/app/actions/lectures";
 import { CheckToggle } from "@/components/CheckToggle";
 import { t } from "@/lib/i18n/t";
@@ -53,7 +53,7 @@ export function WeekLectures({ rows, lang, now }: { rows: WeekLectureRow[]; lang
             >
               <h3 style={{ fontSize: 16, margin: 0 }}>{t(lang, DAY_KEYS[day.date.getDay()])}</h3>
               <span style={{ fontSize: "12.5px", color: "var(--color-neutral-600)" }}>
-                {format(day.date, "MMM d")}
+                {formatDayMonth(day.date, lang)}
               </span>
               {isToday && (
                 <span
@@ -107,6 +107,7 @@ function LectureItem({ l, lang }: { l: WeekLectureRow; lang: Lang }) {
           >
             <span
               style={{
+                flex: "none",
                 width: 7,
                 height: 7,
                 borderRadius: "50%",
@@ -115,10 +116,9 @@ function LectureItem({ l, lang }: { l: WeekLectureRow; lang: Lang }) {
             />
             <bdi>{l.courseName}</bdi>
           </span>
-          <bdi style={{ display: "block", fontSize: "14.5px", marginTop: 4 }}>{lectureName}</bdi>
+          <span style={{ display: "block", fontSize: "14.5px", marginTop: 4 }}><bdi>{lectureName}</bdi></span>
           {l.timeLabel && (
             <span
-              dir="ltr"
               style={{
                 display: "block",
                 fontSize: "11.5px",
@@ -127,7 +127,7 @@ function LectureItem({ l, lang }: { l: WeekLectureRow; lang: Lang }) {
                 fontFeatureSettings: "'tnum' 1",
               }}
             >
-              {l.timeLabel}
+              <bdi dir="ltr">{l.timeLabel}</bdi>
             </span>
           )}
         </Link>

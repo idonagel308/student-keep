@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { submitKeepingValues } from "@/lib/submitKeepingValues";
+import { translateMessage } from "@/lib/i18n/errors";
 import { inputClass, labelClass, btnPrimary } from "@/components/ui";
 import { EyeIcon, EyeOffIcon } from "@/components/icons";
 import { t } from "@/lib/i18n/t";
@@ -169,7 +170,7 @@ export function AuthForm({ mode, action, lang }: Props) {
 
       {state?.error && (
         <div role="alert" style={{ fontSize: "12.5px", color: "var(--color-accent-2)" }}>
-          {state.error}
+          {translateMessage(state.error, lang)}
         </div>
       )}
 

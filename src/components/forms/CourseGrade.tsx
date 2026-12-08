@@ -53,7 +53,7 @@ export function CourseGrade({
         </div>
         {examDate && (
           <div style={{ fontSize: 12.5, color: "var(--color-neutral-600)", marginBottom: 4 }}>
-            {formatDate(examDate)}
+            {formatDate(examDate, lang)}
           </div>
         )}
         <div

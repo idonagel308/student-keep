@@ -74,7 +74,7 @@ export default async function SemesterPage({
             <bdi>{semester.name}</bdi>
           </h1>
           <p style={{ fontSize: 14, color: "var(--color-neutral-600)", margin: 0 }}>
-            {formatDate(semester.startDate)} – {formatDate(semester.endDate)}
+            {formatDate(semester.startDate, lang)} – {formatDate(semester.endDate, lang)}
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

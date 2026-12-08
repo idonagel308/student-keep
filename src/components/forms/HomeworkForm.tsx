@@ -66,7 +66,7 @@ export function HomeworkForm({
                   name="name"
                   required
                   defaultValue={initial?.name}
-                  placeholder="e.g. Problem set 3"
+                  placeholder={t(lang, "phAssignment")}
                   className={inputClass}
                 />
               </div>
@@ -77,7 +77,7 @@ export function HomeworkForm({
                   name="details"
                   rows={3}
                   defaultValue={initial?.details ?? ""}
-                  placeholder="What's the task?"
+                  placeholder={t(lang, "phDetails")}
                   className={inputClass}
                 />
               </div>
@@ -111,7 +111,7 @@ export function HomeworkForm({
                   name="answerText"
                   rows={3}
                   defaultValue={initial?.answerText ?? ""}
-                  placeholder="Type your answer here (optional)"
+                  placeholder={t(lang, "phAnswer")}
                   className={inputClass}
                 />
                 <div className="mt-3 field">
