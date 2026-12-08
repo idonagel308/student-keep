@@ -13,7 +13,7 @@ export default async function PrivacyPage() {
   const content = privacyContent[lang];
 
   return (
-    <article className="animate-in" style={{ maxWidth: 720, padding: "48px 0" }}>
+    <article style={{ maxWidth: 720, padding: "48px 0" }}>
       <h1 style={{ fontSize: "clamp(32px,5vw,44px)", margin: "0 0 8px", lineHeight: 1.1 }}>
         {content.title}
       </h1>

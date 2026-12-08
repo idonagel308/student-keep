@@ -58,9 +58,7 @@ export function WeekLectures({ rows, lang, now }: { rows: WeekLectureRow[]; lang
               {isToday && (
                 <span
                   style={{
-                    fontSize: 10,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
+                    fontSize: 12,
                     color: "var(--color-accent)",
                   }}
                 >
@@ -93,15 +91,13 @@ function LectureItem({ l, lang }: { l: WeekLectureRow; lang: Lang }) {
           labelWhenChecked={`${t(lang, "markUnwatched")}: ${lectureName}`}
           labelWhenUnchecked={`${t(lang, "markWatched")}: ${lectureName}`}
         />
-        <Link href={`/courses/${l.courseId}`} style={{ flex: 1, minWidth: 0 }}>
+        <Link href={`/courses/${l.courseId}`} className="row-link" style={{ flex: 1, minWidth: 0 }}>
           <span
             style={{
               display: "flex",
               alignItems: "center",
               gap: 6,
-              fontSize: 11,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
+              fontSize: 12,
               color: "var(--color-neutral-600)",
             }}
           >

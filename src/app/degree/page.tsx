@@ -36,13 +36,11 @@ export default async function DegreePage() {
   const pct = required > 0 ? Math.min(1, stats.earned / required) : 0;
 
   return (
-    <div className="animate-in" style={{ paddingTop: 52 }}>
+    <div style={{ paddingTop: 52 }}>
       <div style={{ maxWidth: 660 }}>
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
             marginBottom: 9,
           }}
@@ -61,9 +59,7 @@ export default async function DegreePage() {
         <div>
           <div
             style={{
-              fontSize: 11,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
+              fontSize: 12,
               color: "var(--color-neutral-600)",
               marginBottom: 8,
             }}

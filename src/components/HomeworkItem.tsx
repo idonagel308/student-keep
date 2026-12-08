@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/homework";
 import { formatDate, formatDateInput, dueLabel, dueStatus } from "@/lib/format";
 import { CheckToggle } from "@/components/CheckToggle";
+import { AttachIcon, PdfIcon } from "@/components/icons";
 import { t } from "@/lib/i18n/t";
 import type { Lang } from "@/lib/i18n/dictionary";
 import type { Homework } from "@/generated/prisma/client";
@@ -169,7 +170,8 @@ function FileChip({
 }) {
   return (
     <span className="tag tag-neutral" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-      <a href={url} target="_blank" rel="noopener noreferrer">
+      <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+        {which === "answer" ? <PdfIcon size={13} /> : <AttachIcon size={13} />}
         {label}
       </a>
       <DeleteButton

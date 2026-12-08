@@ -118,9 +118,7 @@ export function WeekCalendar({
               <div className="week-day-head">
                 <div
                   style={{
-                    fontSize: 10,
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
+                    fontSize: 12,
                     color: "var(--color-neutral-600)",
                   }}
                 >
@@ -152,7 +150,7 @@ export function WeekCalendar({
                 </button>
               )}
               {day.items.length === 0 && (
-                <span style={{ fontSize: 10, color: "var(--color-neutral-500)", fontStyle: "italic" }}>
+                <span style={{ fontSize: 10, color: "var(--color-neutral-500)" }}>
                   {t(lang, "emptyDay")}
                 </span>
               )}

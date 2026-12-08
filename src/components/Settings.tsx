@@ -61,9 +61,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -84,9 +82,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -116,9 +112,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -162,9 +156,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -231,9 +223,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}

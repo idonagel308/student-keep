@@ -60,14 +60,12 @@ export default async function WeekPage({
   const noSemester = isCurrentWeek ? t(lang, "noSemesterInProgress") : t(lang, "noSemesterThatWeek");
 
   return (
-    <div className="animate-in" style={{ paddingTop: 52 }}>
+    <div style={{ paddingTop: 52 }}>
       <GoogleNotice google={first(params.google)} error={first(params.error)} lang={lang} />
       <div style={{ maxWidth: 660 }}>
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
             marginBottom: 9,
           }}
@@ -129,7 +127,7 @@ export default async function WeekPage({
                   labelWhenChecked={`${t(lang, "markNotDone")}: ${r.name}`}
                   labelWhenUnchecked={`${t(lang, "markDone")}: ${r.name}`}
                 />
-                <Link href={`/courses/${r.courseId}`} style={{ flex: 1, minWidth: 0 }}>
+                <Link href={`/courses/${r.courseId}`} className="row-link" style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontSize: "14.5px" }}><bdi>{r.name}</bdi></span>
                   <span
                     style={{
@@ -167,7 +165,7 @@ export default async function WeekPage({
             ))}
           </div>
           {dueRows.length === 0 && (
-            <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
               {isCurrentWeek ? t(lang, "emptyDue") : t(lang, "nothingDueThatWeek")}
             </p>
           )}
@@ -182,7 +180,7 @@ export default async function WeekPage({
           </p>
           <WeekLectures rows={lectureRows} lang={lang} now={now} />
           {lectureRows.length === 0 && (
-            <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
               {!semester
                 ? noSemester
                 : isCurrentWeek

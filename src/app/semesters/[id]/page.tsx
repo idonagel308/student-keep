@@ -39,14 +39,12 @@ export default async function SemesterPage({
 
   const now = new Date();
   return (
-    <div className="animate-in" style={{ paddingTop: 48 }}>
+    <div style={{ paddingTop: 48 }}>
       <div style={{ marginBottom: 8 }}>
         <Link href="/semesters" className="back-link" style={{ fontSize: 13 }}>
           <span className="back-arrow">←</span> {t(lang, "semesters")}
         </Link>
       </div>
-
-      <SemesterPace semester={semester} now={now} lang={lang} />
 
       <div
         style={{
@@ -61,9 +59,7 @@ export default async function SemesterPage({
         <div>
           <div
             style={{
-              fontSize: 10,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
+              fontSize: 12,
               color: "var(--color-accent)",
               marginBottom: 8,
             }}
@@ -103,8 +99,10 @@ export default async function SemesterPage({
         </div>
       </div>
 
+      <SemesterPace semester={semester} now={now} lang={lang} />
+
       {semester.courses.length === 0 && (
-        <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+        <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
           {t(lang, "noCoursesYet")}
         </p>
       )}
@@ -119,7 +117,7 @@ export default async function SemesterPage({
             const p = courseProgress(c);
             return (
               <div key={c.id} className="card elev-sm card-link" style={{ padding: 20, gap: 16 }}>
-                <Link href={`/courses/${c.id}`} style={{ display: "block" }}>
+                <Link href={`/courses/${c.id}`} className="row-link" style={{ display: "block" }}>
                   <div
                     style={{
                       display: "flex",

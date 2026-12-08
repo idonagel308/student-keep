@@ -61,3 +61,15 @@ describe("page headers", () => {
     expect((await semester()).split("card elev-sm")[0]).not.toContain(">Delete<");
   });
 });
+
+describe("layout", () => {
+  it("puts homework before the long lecture list on the course page", async () => {
+    const html = await course();
+    expect(html.indexOf("No homework")).toBeLessThan(html.indexOf("Lecture 1"));
+  });
+
+  it("names the semester before showing its pace", async () => {
+    const html = await semester();
+    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf(">Pace<"));
+  });
+});
