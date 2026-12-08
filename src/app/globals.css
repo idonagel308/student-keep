@@ -803,6 +803,9 @@ a.week-nav-label {
     justify-content: center;
     min-width: 44px;
   }
+  .input {
+    min-height: 44px;
+  }
   /* iOS zooms into any field under 16px. */
   .input,
   select,

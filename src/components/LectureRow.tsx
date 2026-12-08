@@ -135,7 +135,7 @@ export function LectureRow({
           type="button"
           onClick={() => setShowUpload(true)}
           className="btn btn-icon btn-ghost"
-          aria-label={t(lang, "attach")}
+          aria-label={t(lang, "attachSummary")}
         >
           <AttachIcon />
         </button>
