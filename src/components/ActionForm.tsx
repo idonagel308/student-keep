@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { submitKeepingValues } from "@/lib/submitKeepingValues";
 
 /** `error` blocks success handling; `message` is an optional success note. */
 export type ActionState = { error?: string; message?: string } | undefined;
@@ -43,7 +44,7 @@ export function ActionForm({
   }, [pending, state, onSuccess, resetOnSuccess]);
 
   return (
-    <form ref={formRef} action={formAction} className={className}>
+    <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className={className}>
       {children(pending)}
       {state?.error && (
         <p className="mt-2 text-sm" role="alert" style={{ color: "var(--color-accent-2)" }}>

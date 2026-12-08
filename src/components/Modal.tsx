@@ -1,7 +1,20 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { t } from "@/lib/i18n/t";
+import { pageLang } from "@/lib/i18n/pageLang";
+
+/** True when any field differs from what the dialog opened with (or was last saved as). */
+function hasUnsavedInput(root: HTMLElement | null) {
+  return [...(root?.querySelectorAll<HTMLInputElement>("input, textarea, select") ?? [])].some((f) => {
+    if (f.type === "hidden") return false;
+    if (f.type === "checkbox" || f.type === "radio") return f.checked !== f.defaultChecked;
+    if (f.type === "file") return f.value !== "";
+    if (f instanceof HTMLSelectElement) return [...f.options].some((o) => o.selected !== o.defaultSelected);
+    return f.value !== f.defaultValue;
+  });
+}
 
 export function Modal({
   trigger,
@@ -25,6 +38,11 @@ export function Modal({
     setMounted(true);
   }, []);
 
+  /** Escape and outside presses are easy to hit by accident; X and Cancel stay immediate. */
+  const dismiss = useCallback(() => {
+    if (!hasUnsavedInput(dialogRef.current) || window.confirm(t(pageLang(), "discardConfirm"))) setOpen(false);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     // Focus moves into the dialog, stays there while it's open, and goes back
@@ -38,7 +56,7 @@ export function Modal({
     dialogRef.current?.focus();
 
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") dismiss();
       if (e.key !== "Tab") return;
       const els = focusables();
       if (els.length === 0) return;
@@ -58,13 +76,13 @@ export function Modal({
       document.body.style.overflow = "";
       opener?.focus();
     };
-  }, [open]);
+  }, [open, dismiss]);
 
   const dialog = open && (
     <div
       className="dialog-backdrop"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) setOpen(false);
+        if (e.target === e.currentTarget) dismiss();
       }}
     >
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className="dialog">
