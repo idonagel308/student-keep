@@ -92,7 +92,7 @@ export function CourseForm({
                       name="name"
                       required
                       defaultValue={initial?.name}
-                      placeholder="e.g. Linear Algebra"
+                      placeholder={t(lang, "phCourseName")}
                       className={inputClass}
                     />
                   </div>
@@ -101,7 +101,7 @@ export function CourseForm({
                     <input id={`${id}-courseNumberOptional`}
                       name="courseNumber"
                       defaultValue={initial?.courseNumber ?? ""}
-                      placeholder="e.g. 10225"
+                      placeholder={t(lang, "phCourseNumber")}
                       className={inputClass}
                     />
                   </div>

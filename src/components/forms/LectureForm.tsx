@@ -60,7 +60,7 @@ export function LectureForm({
                   <input id={`${id}-lectureTitleLabel`}
                     name="title"
                     defaultValue={initial.title ?? ""}
-                    placeholder="e.g. Uniform continuity"
+                    placeholder={t(lang, "phLectureTitle")}
                     className={inputClass}
                   />
                 </div>

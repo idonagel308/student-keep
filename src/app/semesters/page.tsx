@@ -38,7 +38,7 @@ function SemesterCard({ s, lang }: { s: SemesterWithCourses; lang: Lang }) {
             </div>
             <div style={{ fontWeight: 600, fontSize: 22, lineHeight: 1.1 }}><bdi>{s.name}</bdi></div>
             <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 5 }}>
-              {formatDate(s.startDate)} – {formatDate(s.endDate)}
+              {formatDate(s.startDate, lang)} – {formatDate(s.endDate, lang)}
             </div>
           </div>
           <ProgressRing pct={p.pct} />

@@ -57,7 +57,7 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
             </h3>
             {hw.dueDate && (
               <span style={{ fontSize: 12, color: dueColors[dueStatus(hw.dueDate)] }}>
-                {formatDate(hw.dueDate)} · {dueLabel(hw.dueDate)}
+                {formatDate(hw.dueDate, lang)} · {dueLabel(hw.dueDate, lang)}
               </span>
             )}
           </div>
@@ -176,7 +176,7 @@ function FileChip({
         action={removeAction}
         hidden={{ id: hwId, courseId, which }}
         label="✕"
-        ariaLabel={t(lang, "removeFileAria", which)}
+        ariaLabel={t(lang, which === "answer" ? "removeAnswerFile" : "removeAssignmentFile")}
         className="btn btn-icon btn-ghost-danger"
         confirmMessage={t(lang, "removeFileConfirm")}
       />

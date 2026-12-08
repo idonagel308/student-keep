@@ -256,7 +256,7 @@ export default async function CoursePage({
                       <bdi>{h.name}</bdi>
                     </span>
                     <span style={{ flexShrink: 0, fontSize: 11, color: dueColors[dueStatus(h.dueDate!)] }}>
-                      {formatDate(h.dueDate)} · {dueLabel(h.dueDate!)}
+                      {formatDate(h.dueDate, lang)} · {dueLabel(h.dueDate!, lang)}
                     </span>
                   </li>
                 ))}
