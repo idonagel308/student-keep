@@ -23,6 +23,7 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     cancel: "Cancel",
     save: "Save",
     saving: "Saving…",
+    discardConfirm: "Discard what you typed?",
 
     // auth
     loginKicker: "Welcome back",
@@ -319,6 +320,7 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     cancel: "ביטול",
     save: "שמירה",
     saving: "שומר…",
+    discardConfirm: "לבטל את מה שהקלדת?",
 
     loginKicker: "ברוך שובך",
     loginBlurb: "התחברו כדי להמשיך לעקוב אחרי הסמסטרים, הקורסים, ההרצאות והמטלות שלכם.",

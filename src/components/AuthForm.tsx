@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { submitKeepingValues } from "@/lib/submitKeepingValues";
 import { inputClass, labelClass, btnPrimary } from "@/components/ui";
 import { EyeIcon, EyeOffIcon } from "@/components/icons";
 import { t } from "@/lib/i18n/t";
@@ -67,6 +68,7 @@ export function AuthForm({ mode, action, lang }: Props) {
       action={formAction}
       onSubmit={(e) => {
         if (mismatch) e.preventDefault();
+        else submitKeepingValues(formAction)(e);
       }}
       style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
