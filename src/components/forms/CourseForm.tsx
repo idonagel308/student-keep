@@ -85,8 +85,8 @@ export function CourseForm({
               <div className="space-y-4">
                 <input type="hidden" name="semesterId" value={semesterId} />
                 {initial && <input type="hidden" name="id" value={initial.id} />}
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="field" style={{ gridColumn: "span 2" }}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="field sm:col-span-2">
                     <label className={labelClass} htmlFor={`${id}-courseName`}>{t(lang, "courseName")}</label>
                     <input id={`${id}-courseName`}
                       name="name"

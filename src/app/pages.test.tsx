@@ -73,3 +73,18 @@ describe("layout", () => {
     expect(html.indexOf("<h1")).toBeLessThan(html.indexOf(">Pace<"));
   });
 });
+
+describe("text typed in the other direction", () => {
+  it("isolates the course number and lets answers pick their own direction", async () => {
+    const original = { courseNumber: db.course.courseNumber, homework: db.course.homework };
+    Object.assign(db.course, {
+      courseNumber: "20585-A",
+      homework: [{ id: "h1", courseId: "c1", name: "HW", details: "Prove it.", answerText: "Done.", completed: false, dueDate: null, createdAt: new Date(), assignmentFileUrl: null, assignmentFileName: null, answerFileUrl: null, answerFileName: null }],
+    });
+    const html = await course();
+    Object.assign(db.course, original);
+    expect(html).toContain("<bdi>20585-A</bdi>");
+    expect(html).toMatch(/dir="auto"[^>]*>Prove it\./);
+    expect(html).toMatch(/dir="auto"[^>]*>Done\./);
+  });
+});

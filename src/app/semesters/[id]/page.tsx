@@ -109,7 +109,7 @@ export default async function SemesterPage({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(290px, 100%), 1fr))",
           gap: 22,
         }}
       >
@@ -140,7 +140,7 @@ export default async function SemesterPage({
                     <bdi style={{ fontWeight: 600, fontSize: 19 }}>{c.name}</bdi>
                     {c.courseNumber && (
                       <span style={{ fontSize: 12, color: "var(--color-neutral-600)" }}>
-                        {c.courseNumber}
+                        <bdi>{c.courseNumber}</bdi>
                       </span>
                     )}
                   </div>

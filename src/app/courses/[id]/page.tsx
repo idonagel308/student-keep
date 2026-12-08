@@ -95,7 +95,7 @@ export default async function CoursePage({
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           {course.courseNumber && (
             <p style={{ fontSize: 14, color: "var(--color-neutral-600)", margin: 0 }}>
-              {course.courseNumber}
+              <bdi>{course.courseNumber}</bdi>
             </p>
           )}
           {course.credits != null && (
@@ -153,7 +153,7 @@ export default async function CoursePage({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
           gap: 40,
           marginTop: 42,
         }}
@@ -200,9 +200,9 @@ export default async function CoursePage({
                 {upcoming.map((h) => (
                   <li
                     key={h.id}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13 }}
+                    style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 8, fontSize: 13 }}
                   >
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <span style={{ flex: "1 1 150px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       <bdi>{h.name}</bdi>
                     </span>
                     <span style={{ flexShrink: 0, fontSize: 11, color: dueColors[dueStatus(h.dueDate!)] }}>

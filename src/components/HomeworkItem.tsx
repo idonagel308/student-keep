@@ -65,6 +65,7 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
 
           {hw.details && (
             <p
+              dir="auto"
               style={{
                 marginTop: 4,
                 whiteSpace: "pre-wrap",
@@ -113,7 +114,7 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
               <p style={{ marginBottom: 4, fontSize: 11, fontWeight: 600, color: "var(--color-neutral-600)" }}>
                 {t(lang, "myTypedAnswer")}
               </p>
-              <p style={{ whiteSpace: "pre-wrap", fontSize: 13, margin: 0 }}>{hw.answerText}</p>
+              <p dir="auto" style={{ whiteSpace: "pre-wrap", fontSize: 13, margin: 0 }}>{hw.answerText}</p>
             </div>
           )}
 
