@@ -41,7 +41,7 @@ export default async function SemesterPage({
   return (
     <div className="animate-in" style={{ paddingTop: 48 }}>
       <div style={{ marginBottom: 8 }}>
-        <Link href="/semesters" style={{ fontSize: 13 }}>
+        <Link href="/semesters" className="back-link" style={{ fontSize: 13 }}>
           <span className="back-arrow">←</span> {t(lang, "semesters")}
         </Link>
       </div>

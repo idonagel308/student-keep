@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm } from "@/components/ActionForm";
 import { setCourseGrade } from "@/app/actions/courses";
@@ -22,6 +22,7 @@ export function CourseGrade({
   examDate: Date | null;
   lang: Lang;
 }) {
+  const id = useId();
   const [gradeMode, setGradeMode] = useState<"score" | "pass">(passGrade ? "pass" : "score");
   const graded = passGrade || examScore !== null;
   const passed = passGrade || (examScore !== null && examScore >= 60);
@@ -87,8 +88,8 @@ export function CourseGrade({
               <div className="space-y-4">
                 <input type="hidden" name="id" value={courseId} />
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "examDateLabel")}</label>
-                  <input
+                  <label className={labelClass} htmlFor={`${id}-examDateLabel`}>{t(lang, "examDateLabel")}</label>
+                  <input id={`${id}-examDateLabel`}
                     type="date"
                     name="examDate"
                     defaultValue={formatDateInput(examDate)}
@@ -96,8 +97,8 @@ export function CourseGrade({
                   />
                 </div>
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "gradeTypeLabel")}</label>
-                  <div className="flex flex-wrap items-center gap-4">
+                  <span className={labelClass} id={`${id}-gradeTypeLabel`}>{t(lang, "gradeTypeLabel")}</span>
+                  <div role="group" aria-labelledby={`${id}-gradeTypeLabel`} className="flex flex-wrap items-center gap-4">
                     <label className="radio">
                       <input
                         type="radio"
@@ -124,8 +125,8 @@ export function CourseGrade({
                 </div>
                 {gradeMode === "score" && (
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "examScoreLabel")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-examScoreLabel`}>{t(lang, "examScoreLabel")}</label>
+                    <input id={`${id}-examScoreLabel`}
                       type="number"
                       name="examScore"
                       min={0}

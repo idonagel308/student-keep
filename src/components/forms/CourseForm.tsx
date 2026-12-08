@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm, type ActionState } from "@/components/ActionForm";
 import { inputClass, labelClass, btnPrimary, btnSecondary } from "@/components/ui";
@@ -19,7 +20,15 @@ type CourseValues = {
   lectureIntervalWeeks: number;
 };
 
-const COLORS = ["#6366f1", "#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6"];
+const COLORS = [
+  ["#6366f1", "colorIndigo"],
+  ["#ef4444", "colorRed"],
+  ["#f59e0b", "colorAmber"],
+  ["#10b981", "colorGreen"],
+  ["#3b82f6", "colorBlue"],
+  ["#ec4899", "colorPink"],
+  ["#8b5cf6", "colorViolet"],
+] as const;
 
 const DAY_OF_WEEK_KEYS = [
   "daySun",
@@ -53,6 +62,7 @@ export function CourseForm({
   footer?: React.ReactNode;
   lang: Lang;
 }) {
+  const id = useId();
   return (
     <Modal
       closeLabel={t(lang, "close")}
@@ -77,8 +87,8 @@ export function CourseForm({
                 {initial && <input type="hidden" name="id" value={initial.id} />}
                 <div className="grid grid-cols-3 gap-3">
                   <div className="field" style={{ gridColumn: "span 2" }}>
-                    <label className={labelClass}>{t(lang, "courseName")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-courseName`}>{t(lang, "courseName")}</label>
+                    <input id={`${id}-courseName`}
                       name="name"
                       required
                       defaultValue={initial?.name}
@@ -87,8 +97,8 @@ export function CourseForm({
                     />
                   </div>
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "courseNumberOptional")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-courseNumberOptional`}>{t(lang, "courseNumberOptional")}</label>
+                    <input id={`${id}-courseNumberOptional`}
                       name="courseNumber"
                       defaultValue={initial?.courseNumber ?? ""}
                       placeholder="e.g. 10225"
@@ -98,8 +108,8 @@ export function CourseForm({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "totalLectures")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-totalLectures`}>{t(lang, "totalLectures")}</label>
+                    <input id={`${id}-totalLectures`}
                       type="number"
                       name="totalLectures"
                       min={0}
@@ -109,8 +119,8 @@ export function CourseForm({
                     />
                   </div>
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "creditsOptional")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-creditsOptional`}>{t(lang, "creditsOptional")}</label>
+                    <input id={`${id}-creditsOptional`}
                       type="number"
                       step="0.5"
                       name="credits"
@@ -121,8 +131,8 @@ export function CourseForm({
                   </div>
                 </div>
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "dayOfWeekOptional")}</label>
-                  <select
+                  <label className={labelClass} htmlFor={`${id}-dayOfWeekOptional`}>{t(lang, "dayOfWeekOptional")}</label>
+                  <select id={`${id}-dayOfWeekOptional`}
                     name="dayOfWeek"
                     defaultValue={initial?.dayOfWeek ?? ""}
                     className={inputClass}
@@ -139,8 +149,8 @@ export function CourseForm({
                   </p>
                 </div>
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "lectureIntervalLabel")}</label>
-                  <select
+                  <label className={labelClass} htmlFor={`${id}-lectureIntervalLabel`}>{t(lang, "lectureIntervalLabel")}</label>
+                  <select id={`${id}-lectureIntervalLabel`}
                     name="lectureIntervalWeeks"
                     defaultValue={initial?.lectureIntervalWeeks ?? 1}
                     className={inputClass}
@@ -153,8 +163,8 @@ export function CourseForm({
                   </p>
                 </div>
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "lectureTimeLabel")}</label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <span className={labelClass} id={`${id}-lectureTimeLabel`}>{t(lang, "lectureTimeLabel")}</span>
+                  <div role="group" aria-labelledby={`${id}-lectureTimeLabel`} className="grid grid-cols-2 gap-3">
                     <label className="flex flex-col gap-1 text-xs">
                       {t(lang, "startTimeLabel")}
                       <input
@@ -179,9 +189,9 @@ export function CourseForm({
                   </p>
                 </div>
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "colorTagOptional")}</label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-1 text-sm">
+                  <span className={labelClass} id={`${id}-colorTagOptional`}>{t(lang, "colorTagOptional")}</span>
+                  <div role="group" aria-labelledby={`${id}-colorTagOptional`} className="flex flex-wrap items-center gap-2">
+                    <label className="swatch flex items-center gap-1 text-sm">
                       <input
                         type="radio"
                         name="color"
@@ -190,12 +200,13 @@ export function CourseForm({
                       />
                       {t(lang, "none")}
                     </label>
-                    {COLORS.map((c) => (
-                      <label key={c} className="cursor-pointer">
+                    {COLORS.map(([c, colorName]) => (
+                      <label key={c} className="swatch cursor-pointer">
                         <input
                           type="radio"
                           name="color"
                           value={c}
+                          aria-label={t(lang, colorName)}
                           defaultChecked={initial?.color === c}
                           className="peer sr-only"
                         />

@@ -28,6 +28,13 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     scheduleOverwriteConfirm: "Re-date every lecture from this day? Dates you set by hand will be replaced.",
     deleteCourse: "Delete course",
     deleteSemester: "Delete semester",
+    colorIndigo: "Indigo",
+    colorRed: "Red",
+    colorAmber: "Amber",
+    colorGreen: "Green",
+    colorBlue: "Blue",
+    colorPink: "Pink",
+    colorViolet: "Violet",
 
     // auth
     loginKicker: "Welcome back",
@@ -329,6 +336,13 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     scheduleOverwriteConfirm: "לקבוע מחדש את תאריכי כל ההרצאות מהיום הזה? תאריכים שקבעתם ידנית יוחלפו.",
     deleteCourse: "מחיקת קורס",
     deleteSemester: "מחיקת סמסטר",
+    colorIndigo: "אינדיגו",
+    colorRed: "אדום",
+    colorAmber: "ענבר",
+    colorGreen: "ירוק",
+    colorBlue: "כחול",
+    colorPink: "ורוד",
+    colorViolet: "סגול",
 
     loginKicker: "ברוך שובך",
     loginBlurb: "התחברו כדי להמשיך לעקוב אחרי הסמסטרים, הקורסים, ההרצאות והמטלות שלכם.",
