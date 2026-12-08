@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm } from "@/components/ActionForm";
 import { logout, deleteAccount } from "@/app/actions/auth";
@@ -13,16 +13,10 @@ import {
   disconnectGoogleCalendar,
 } from "@/app/actions/settings";
 import { inputClass, labelClass, btnPrimary } from "@/components/ui";
+import { applyTheme, useTheme } from "@/lib/theme";
 import { GearIcon, LogoutIcon } from "@/components/icons";
 import { t } from "@/lib/i18n/t";
 import type { Lang } from "@/lib/i18n/dictionary";
-
-const THEME_STORAGE_KEY = "theme";
-
-function currentTheme(): "light" | "dark" {
-  if (typeof document === "undefined") return "light";
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-}
 
 function segStyle(active: boolean): string {
   return active ? "btn btn-primary" : "btn btn-secondary";
@@ -42,18 +36,7 @@ export function Settings({
   google: { connected: boolean; syncLectures: boolean; syncHomework: boolean; syncExams: boolean };
 }) {
   const id = useId();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(currentTheme());
-  }, []);
-
-  function applyTheme(next: "light" | "dark") {
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    window.localStorage.setItem(THEME_STORAGE_KEY, next);
-  }
+  const theme = useTheme();
 
   const initial = (user.name || user.email).charAt(0).toUpperCase();
 
@@ -88,10 +71,10 @@ export function Settings({
               {t(lang, "appearance")}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" className={segStyle(theme === "light")} onClick={() => applyTheme("light")}>
+              <button type="button" className={segStyle(theme === "light")} aria-pressed={theme === "light"} onClick={() => applyTheme("light")}>
                 {t(lang, "day")}
               </button>
-              <button type="button" className={segStyle(theme === "dark")} onClick={() => applyTheme("dark")}>
+              <button type="button" className={segStyle(theme === "dark")} aria-pressed={theme === "dark"} onClick={() => applyTheme("dark")}>
                 {t(lang, "night")}
               </button>
             </div>

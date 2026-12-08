@@ -1,47 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { applyTheme, syncThemeColor, useTheme } from "@/lib/theme";
 import { t } from "@/lib/i18n/t";
 import type { Lang } from "@/lib/i18n/dictionary";
 
-const STORAGE_KEY = "theme";
-
-/** Matches the phone's browser bar to the page background (see viewport in layout.tsx). */
-function syncThemeColor(theme: "light" | "dark") {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1a1918" : "#f3f2f2");
-}
-
-function currentTheme(): "light" | "dark" {
-  if (typeof document === "undefined") return "light";
-  return document.documentElement.getAttribute("data-theme") === "dark"
-    ? "dark"
-    : "light";
-}
-
 export function ThemeToggle({ lang }: { lang: Lang }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const theme = useTheme();
 
-  useEffect(() => {
-    // Synced from the data-theme DOM attribute the blocking pre-hydration
-    // script in layout.tsx sets before this component ever mounts — there's
-    // no React-owned state to read this from instead.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(currentTheme());
-    syncThemeColor(currentTheme());
-  }, []);
-
-  function toggle() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    window.localStorage.setItem(STORAGE_KEY, next);
-    syncThemeColor(next);
-  }
+  // A stored choice is applied before hydration, but not to the meta tag.
+  useEffect(() => syncThemeColor(theme), [theme]);
 
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => applyTheme(theme === "dark" ? "light" : "dark")}
       className="btn btn-secondary"
       style={{ fontSize: 12, gap: 6 }}
       aria-label={theme === "dark" ? t(lang, "switchToLight") : t(lang, "switchToDark")}

@@ -605,7 +605,8 @@ label.file-drop {
   align-items: start;
   justify-items: center;
   padding: var(--space-4);
-  background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent);
+  /* a fixed dark scrim: the neutral ramp flips in dark mode */
+  background: rgb(20 18 17 / 0.55);
   overflow-y: auto;
 }
 .dialog {
