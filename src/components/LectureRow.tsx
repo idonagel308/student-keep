@@ -154,16 +154,18 @@ export function LectureRow({
         }}
         courseTimeLabel={formatTimeRange(courseTime)}
         footer={
-          lecture.scheduledDate &&
-          !lecture.watched && (
-            <DeleteButton
-              action={cancelLecture}
-              hidden={{ id: lecture.id }}
-              label={t(lang, "classCancelled")}
-              confirmMessage={t(lang, "cancelClassConfirm")}
-              className="btn btn-ghost-danger"
-            />
-          )
+          lecture.scheduledDate && !lecture.watched
+            ? (close) => (
+                <DeleteButton
+                  onDone={close}
+                  action={cancelLecture}
+                  hidden={{ id: lecture.id }}
+                  label={t(lang, "classCancelled")}
+                  confirmMessage={t(lang, "cancelClassConfirm")}
+                  className="btn btn-ghost-danger"
+                />
+              )
+            : undefined
         }
       />
     </li>

@@ -10,6 +10,7 @@ export function DeleteButton({
   ariaLabel,
   confirmMessage = "Are you sure? This cannot be undone.",
   className,
+  onDone,
 }: {
   action: (formData: FormData) => Promise<unknown>;
   hidden: Record<string, string>;
@@ -17,10 +18,15 @@ export function DeleteButton({
   ariaLabel?: string;
   confirmMessage?: string;
   className?: string;
+  /** Runs after the action, for callers that stay on screen. */
+  onDone?: () => void;
 }) {
   return (
     <form
-      action={action as (formData: FormData) => void}
+      action={async (data) => {
+        await action(data);
+        onDone?.();
+      }}
       onSubmit={(e) => {
         if (!window.confirm(confirmMessage)) e.preventDefault();
       }}

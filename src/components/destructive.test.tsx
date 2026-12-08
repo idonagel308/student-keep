@@ -4,7 +4,7 @@ import { LectureRow } from "./LectureRow";
 import { HomeworkItem } from "./HomeworkItem";
 import { ScheduleWeeklyButton } from "./ScheduleWeeklyButton";
 import { removeHomeworkFile } from "@/app/actions/homework";
-import { removeLectureSummary, scheduleLecturesWeekly } from "@/app/actions/lectures";
+import { cancelLecture, removeLectureSummary, scheduleLecturesWeekly } from "@/app/actions/lectures";
 import { buttonByText, click, render, submit } from "@/test/dom";
 
 vi.mock("@/app/actions/lectures", () => ({
@@ -68,6 +68,18 @@ describe("removing an uploaded file", () => {
     await click(c.querySelector('button[aria-label^="Remove assignment"]')!);
     expect(confirm).toHaveBeenCalledOnce();
     expect(removeHomeworkFile).not.toHaveBeenCalled();
+  });
+});
+
+describe("cancelling a class from the edit dialog", () => {
+  it("closes the dialog, whose date is now out of date", async () => {
+    confirm.mockReturnValue(true);
+    const dated = { ...(lecture as object), scheduledDate: new Date("2027-01-01T12:00:00Z") } as never;
+    const c = await render(<LectureRow lecture={dated} courseTime={{ startTime: null, endTime: null }} lang="en" />);
+    await click(c.querySelector('button[aria-label="Edit lecture 1"]')!);
+    await click(buttonByText("Class was cancelled", document.body));
+    expect(cancelLecture).toHaveBeenCalledOnce();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 });
 
