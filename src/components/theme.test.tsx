@@ -35,3 +35,13 @@ describe("theme", () => {
     expect(rule).not.toContain("--color-neutral");
   });
 });
+
+describe("Settings avatar", () => {
+  it("keeps an emoji initial whole", async () => {
+    const view = await render(
+      <Settings lang="en" user={{ name: "👩🏽‍💻 Priya", email: "p@example.com" }} degreeName="" creditsRequired={null} google={{ connected: false, syncLectures: false, syncHomework: false, syncExams: false }} />
+    );
+    await click(view.querySelector('button[aria-label="Settings"]')!);
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain("👩🏽‍💻👩🏽‍💻 Priya");
+  });
+});

@@ -38,7 +38,9 @@ export function Settings({
   const id = useId();
   const theme = useTheme();
 
-  const initial = (user.name || user.email).charAt(0).toUpperCase();
+  // by grapheme: charAt(0) would cut an emoji in half
+  const [first] = new Intl.Segmenter().segment(user.name || user.email);
+  const initial = first.segment.toUpperCase();
 
   return (
     <Modal

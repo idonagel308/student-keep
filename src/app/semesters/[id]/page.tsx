@@ -121,6 +121,8 @@ export default async function SemesterPage({
                   <div
                     style={{
                       display: "flex",
+                      // a long course number drops to its own line instead of squeezing the name
+                      flexWrap: "wrap",
                       alignItems: "center",
                       gap: 8,
                       marginBottom: 5,
