@@ -117,12 +117,16 @@ export default async function DegreePage() {
         <section>
           <h2 style={{ fontSize: 24, margin: "0 0 20px" }}>{t(lang, "bySemester")}</h2>
           <div style={{ display: "flex", flexDirection: "column" }}>
+            {semesters.length === 0 && (
+              <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>{t(lang, "noSemestersYet")}</p>
+            )}
             {semesters.map((s) => {
               const sk = gpaStats(s.courses);
               return (
                 <Link
                   key={s.id}
                   href={`/semesters/${s.id}`}
+                  className="row-link"
                   style={{
                     display: "flex",
                     alignItems: "center",

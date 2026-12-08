@@ -175,9 +175,11 @@ export default async function WeekPage({
           <h2 style={{ fontSize: 24, margin: "0 0 4px" }}>
             {isCurrentWeek ? t(lang, "lecturesThisWeek") : t(lang, "lecturesThatWeek")}
           </h2>
-          <p style={{ fontSize: "12.5px", color: "var(--color-neutral-600)", margin: "0 0 20px" }}>
-            {semester ? t(lang, "scheduledBetween", range) : "—"}
-          </p>
+          {semester && (
+            <p style={{ fontSize: "12.5px", color: "var(--color-neutral-600)", margin: "0 0 20px" }}>
+              {t(lang, "scheduledBetween", range)}
+            </p>
+          )}
           <WeekLectures rows={lectureRows} lang={lang} now={now} />
           {lectureRows.length === 0 && (
             <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
