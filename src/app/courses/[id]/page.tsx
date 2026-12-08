@@ -130,13 +130,15 @@ export default async function CoursePage({
               lectureEndTime: course.lectureEndTime,
               lectureIntervalWeeks: course.lectureIntervalWeeks,
             }}
-          />
-          <DeleteButton
-            action={deleteCourse}
-            hidden={{ id: course.id, semesterId: course.semesterId }}
-            label={t(lang, "delete")}
-            className="btn btn-ghost-danger"
-            confirmMessage={t(lang, "deleteCourseConfirm")}
+            footer={
+              <DeleteButton
+                action={deleteCourse}
+                hidden={{ id: course.id, semesterId: course.semesterId }}
+                label={t(lang, "deleteCourse")}
+                className="btn btn-ghost-danger"
+                confirmMessage={t(lang, "deleteCourseConfirm")}
+              />
+            }
           />
         </div>
         <CourseGrade
@@ -196,6 +198,7 @@ export default async function CoursePage({
                 <ScheduleWeeklyButton
                   courseId={course.id}
                   intervalWeeks={course.lectureIntervalWeeks}
+                  hasDates={course.lectures.some((l) => l.scheduledDate)}
                   lang={lang}
                 />
               </div>

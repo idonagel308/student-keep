@@ -24,6 +24,10 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     save: "Save",
     saving: "Saving…",
     discardConfirm: "Discard what you typed?",
+    removeFileConfirm: "Remove this file? It will be deleted for good.",
+    scheduleOverwriteConfirm: "Re-date every lecture from this day? Dates you set by hand will be replaced.",
+    deleteCourse: "Delete course",
+    deleteSemester: "Delete semester",
 
     // auth
     loginKicker: "Welcome back",
@@ -321,6 +325,10 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     save: "שמירה",
     saving: "שומר…",
     discardConfirm: "לבטל את מה שהקלדת?",
+    removeFileConfirm: "להסיר את הקובץ? הוא יימחק לצמיתות.",
+    scheduleOverwriteConfirm: "לקבוע מחדש את תאריכי כל ההרצאות מהיום הזה? תאריכים שקבעתם ידנית יוחלפו.",
+    deleteCourse: "מחיקת קורס",
+    deleteSemester: "מחיקת סמסטר",
 
     loginKicker: "ברוך שובך",
     loginBlurb: "התחברו כדי להמשיך לעקוב אחרי הסמסטרים, הקורסים, ההרצאות והמטלות שלכם.",

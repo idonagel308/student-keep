@@ -1,0 +1,63 @@
+// Renders the server pages with a fake database to check their structure.
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import CoursePage from "./courses/[id]/page";
+import SemesterPage from "./semesters/[id]/page";
+
+const db = vi.hoisted(() => {
+  const day = (n: number) => new Date(Date.now() + n * 864e5);
+  const course = {
+    id: "c1",
+    semesterId: "s1",
+    name: "Algebra",
+    courseNumber: null,
+    color: null,
+    credits: null,
+    totalLectures: 1,
+    examScore: null,
+    examDate: null,
+    passGrade: false,
+    dayOfWeek: null,
+    lectureStartTime: null,
+    lectureEndTime: null,
+    lectureIntervalWeeks: 1,
+    missedLectures: 0,
+    createdAt: day(-10),
+    lectures: [
+      { id: "l1", courseId: "c1", number: 1, title: null, watched: false, scheduledDate: day(-3), startTime: null, endTime: null, summaryFileUrl: null, summaryFileName: null },
+    ],
+    homework: [],
+  };
+  const semester = { id: "s1", name: "Winter", startDate: day(-30), endDate: day(30), courses: [course] };
+  return { course: { ...course, semester }, semester };
+});
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    course: { findFirst: async () => db.course },
+    semester: { findFirst: async () => db.semester },
+  },
+}));
+vi.mock("@/lib/dal", () => ({ requireUser: async () => ({ id: "u1" }) }));
+vi.mock("@/lib/i18n/getLang", () => ({ getLang: async () => "en" }));
+const stubs = vi.hoisted(() => (...names: string[]) => Object.fromEntries(names.map((n) => [n, () => {}])));
+vi.mock("@/app/actions/lectures", () =>
+  stubs("toggleLecture", "uploadLectureSummary", "removeLectureSummary", "updateLecture", "cancelLecture", "scheduleLecturesWeekly", "rescheduleMissedLecture", "dismissMissedLecture")
+);
+vi.mock("@/app/actions/homework", () => stubs("createHomework", "updateHomework", "toggleHomework", "deleteHomework", "removeHomeworkFile"));
+vi.mock("@/app/actions/courses", () => stubs("createCourse", "updateCourse", "deleteCourse", "setCourseGrade"));
+vi.mock("@/app/actions/semesters", () => stubs("createSemester", "updateSemester", "deleteSemester"));
+
+const params = (id: string) => Promise.resolve({ id });
+const course = async () => renderToStaticMarkup(await CoursePage({ params: params("c1") }));
+const semester = async () => renderToStaticMarkup(await SemesterPage({ params: params("s1") }));
+
+describe("page headers", () => {
+  it("keeps Delete out of the course header (it lives in the edit dialog)", async () => {
+    expect((await course()).split("<section")[0]).not.toContain(">Delete<");
+  });
+
+  it("keeps Delete out of the semester header", async () => {
+    expect((await semester()).split("card elev-sm")[0]).not.toContain(">Delete<");
+  });
+});

@@ -8,10 +8,13 @@ import type { Lang } from "@/lib/i18n/dictionary";
 export function ScheduleWeeklyButton({
   courseId,
   intervalWeeks,
+  hasDates,
   lang,
 }: {
   courseId: string;
   intervalWeeks: number;
+  /** Some lecture already has a date, so applying would replace it. */
+  hasDates: boolean;
   lang: Lang;
 }) {
   const [open, setOpen] = useState(false);
@@ -34,6 +37,9 @@ export function ScheduleWeeklyButton({
   return (
     <form
       action={scheduleLecturesWeekly as (fd: FormData) => void}
+      onSubmit={(e) => {
+        if (hasDates && !window.confirm(t(lang, "scheduleOverwriteConfirm"))) e.preventDefault();
+      }}
       style={{ display: "flex", alignItems: "center", gap: 8 }}
     >
       <input type="hidden" name="courseId" value={courseId} />
