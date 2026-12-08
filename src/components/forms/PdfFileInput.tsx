@@ -13,11 +13,14 @@ import type { Lang } from "@/lib/i18n/dictionary";
  * "selected file" preview text.
  */
 export function PdfFileInput({
+  id,
   name,
   required,
   currentFileName,
   lang,
 }: {
+  /** Lets the field's visible label name the input too. */
+  id?: string;
   name: string;
   required?: boolean;
   currentFileName?: string | null;
@@ -29,6 +32,7 @@ export function PdfFileInput({
   return (
     <label className="file-drop">
       <input
+        id={id}
         type="file"
         name={name}
         accept="application/pdf"

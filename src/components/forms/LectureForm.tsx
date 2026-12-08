@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm, type ActionState } from "@/components/ActionForm";
 import { inputClass, labelClass, btnPrimary, btnSecondary } from "@/components/ui";
@@ -32,6 +33,7 @@ export function LectureForm({
   footer?: React.ReactNode;
   lang: Lang;
 }) {
+  const id = useId();
   return (
     <Modal
       closeLabel={t(lang, "close")}
@@ -54,8 +56,8 @@ export function LectureForm({
               <div className="space-y-4">
                 <input type="hidden" name="id" value={initial.id} />
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "lectureTitleLabel")}</label>
-                  <input
+                  <label className={labelClass} htmlFor={`${id}-lectureTitleLabel`}>{t(lang, "lectureTitleLabel")}</label>
+                  <input id={`${id}-lectureTitleLabel`}
                     name="title"
                     defaultValue={initial.title ?? ""}
                     placeholder="e.g. Uniform continuity"
@@ -63,8 +65,8 @@ export function LectureForm({
                   />
                 </div>
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "scheduledDateLabel")}</label>
-                  <input
+                  <label className={labelClass} htmlFor={`${id}-scheduledDateLabel`}>{t(lang, "scheduledDateLabel")}</label>
+                  <input id={`${id}-scheduledDateLabel`}
                     type="date"
                     name="scheduledDate"
                     defaultValue={initial.scheduledDate}

@@ -11,9 +11,11 @@
   --color-surface: #eae9e9;
   --color-text: #201e1d;
   /* Darkened so text in these colors passes WCAG AA (4.5:1) on bg and surface. */
-  --color-accent: #007396;
+  --color-accent: #007092;
   --color-accent-2: #c90066;
   --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+  /* Fields, checkboxes and radios need 3:1 against the page; dividers don't. */
+  --color-control-border: #827d7c;
 
   --color-neutral-100: #f8f4f4;
   --color-neutral-200: #eae7e7;
@@ -79,12 +81,13 @@
   --color-surface: #242221;
   --color-text: #f1ede8;
   --color-divider: color-mix(in srgb, #f1ede8 18%, transparent);
+  --color-control-border: #807b79;
 
   --color-neutral-100: #2b2827;
   --color-neutral-200: #332f2e;
   --color-neutral-300: #3d3937;
   --color-neutral-400: #5a5654;
-  --color-neutral-500: #8a8583;
+  --color-neutral-500: #928d8b;
   --color-neutral-600: #a5a09d;
   --color-neutral-700: #c4bfba;
   --color-neutral-800: #ded9d4;
@@ -282,7 +285,7 @@ a:hover {
   color: var(--color-text);
   caret-color: var(--color-accent);
   background: var(--color-surface);
-  border: 1px solid var(--color-divider);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--radius-md);
 }
 .input::placeholder {
@@ -319,7 +322,7 @@ textarea.input {
   height: 16px;
   flex: none;
   border-radius: 50%;
-  border: 1.5px solid var(--color-divider);
+  border: 1.5px solid var(--color-control-border);
 }
 .radio:hover .dot {
   border-color: var(--color-accent);
@@ -420,7 +423,7 @@ label.file-drop {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border: 1px dashed var(--color-divider);
+  border: 1px dashed var(--color-control-border);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
@@ -516,7 +519,7 @@ label.file-drop {
   width: 20px;
   height: 20px;
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--color-divider);
+  border: 1.5px solid var(--color-control-border);
   background: transparent;
   cursor: pointer;
   color: var(--color-bg);
@@ -710,7 +713,29 @@ a.week-nav-label {
   white-space: nowrap;
 }
 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+}
+
 @media (pointer: coarse) {
+  .btn,
+  .back-link,
+  .swatch {
+    min-height: 44px;
+  }
+  .btn-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+  }
   /* iOS zooms into any field under 16px. */
   .input,
   select,
@@ -719,7 +744,6 @@ a.week-nav-label {
   }
   /* Bigger touch areas without changing how things look. */
   .check-box,
-  .btn-icon,
   .nav a {
     position: relative;
   }
@@ -727,11 +751,6 @@ a.week-nav-label {
     content: "";
     position: absolute;
     inset: -12px;
-  }
-  .btn-icon::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
   }
   .nav a::after {
     content: "";
@@ -757,7 +776,7 @@ a.week-nav-label {
     background: transparent;
   }
   .check-box:hover:not([aria-pressed="true"]) {
-    border-color: var(--color-divider);
+    border-color: var(--color-control-border);
   }
 }
 

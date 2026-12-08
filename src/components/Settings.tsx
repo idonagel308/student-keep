@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm } from "@/components/ActionForm";
 import { logout, deleteAccount } from "@/app/actions/auth";
@@ -40,6 +40,7 @@ export function Settings({
   creditsRequired: number | null;
   google: { connected: boolean; syncLectures: boolean; syncHomework: boolean; syncExams: boolean };
 }) {
+  const id = useId();
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -144,8 +145,8 @@ export function Settings({
               {(pending) => (
                 <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "degreeNameLabel")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-degreeNameLabel`}>{t(lang, "degreeNameLabel")}</label>
+                    <input id={`${id}-degreeNameLabel`}
                       name="degreeName"
                       defaultValue={degreeName ?? ""}
                       placeholder={t(lang, "degreeNamePlaceholder")}
@@ -153,8 +154,8 @@ export function Settings({
                     />
                   </div>
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "creditsRequiredLabel")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-creditsRequiredLabel`}>{t(lang, "creditsRequiredLabel")}</label>
+                    <input id={`${id}-creditsRequiredLabel`}
                       type="number"
                       name="creditsRequired"
                       min={0}

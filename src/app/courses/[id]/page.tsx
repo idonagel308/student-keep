@@ -74,7 +74,7 @@ export default async function CoursePage({
   return (
     <div className="animate-in" style={{ paddingTop: 48 }}>
       <div style={{ marginBottom: 8 }}>
-        <Link href={`/semesters/${course.semesterId}`} style={{ fontSize: 13 }}>
+        <Link href={`/semesters/${course.semesterId}`} className="back-link" style={{ fontSize: 13 }}>
           <span className="back-arrow">←</span> <bdi>{course.semester.name}</bdi>
         </Link>
       </div>

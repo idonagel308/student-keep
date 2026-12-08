@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm, type ActionState } from "@/components/ActionForm";
 import { inputClass, labelClass, btnPrimary, btnSecondary } from "@/components/ui";
@@ -33,6 +34,7 @@ export function SemesterForm({
   footer?: React.ReactNode;
   lang: Lang;
 }) {
+  const id = useId();
   return (
     <Modal
       closeLabel={t(lang, "close")}
@@ -55,8 +57,8 @@ export function SemesterForm({
               <div className="space-y-4">
                 {initial && <input type="hidden" name="id" value={initial.id} />}
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "semesterName")}</label>
-                  <input
+                  <label className={labelClass} htmlFor={`${id}-semesterName`}>{t(lang, "semesterName")}</label>
+                  <input id={`${id}-semesterName`}
                     name="name"
                     required
                     defaultValue={initial?.name}
@@ -66,8 +68,8 @@ export function SemesterForm({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "startDate")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-startDate`}>{t(lang, "startDate")}</label>
+                    <input id={`${id}-startDate`}
                       type="date"
                       name="startDate"
                       required
@@ -76,8 +78,8 @@ export function SemesterForm({
                     />
                   </div>
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "endDate")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-endDate`}>{t(lang, "endDate")}</label>
+                    <input id={`${id}-endDate`}
                       type="date"
                       name="endDate"
                       required

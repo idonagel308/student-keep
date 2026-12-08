@@ -43,7 +43,7 @@ export function ScheduleWeeklyButton({
       style={{ display: "flex", alignItems: "center", gap: 8 }}
     >
       <input type="hidden" name="courseId" value={courseId} />
-      <input type="date" name="startDate" required className="input" style={{ minHeight: 32, fontSize: 13 }} />
+      <input type="date" name="startDate" aria-label={t(lang, "startDate")} required className="input" style={{ minHeight: 32, fontSize: 13 }} />
       <button type="submit" className="btn btn-primary" style={{ fontSize: 12 }}>
         {t(lang, "apply")}
       </button>

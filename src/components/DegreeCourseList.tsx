@@ -53,6 +53,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
       <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 20, maxWidth: 340 }}>
         <input
           type="search"
+          aria-label={t(lang, "searchCourses")}
           placeholder={t(lang, "searchCourses")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
