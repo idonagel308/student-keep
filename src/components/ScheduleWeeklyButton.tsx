@@ -37,7 +37,10 @@ export function ScheduleWeeklyButton({
 
   return (
     <form
-      action={scheduleLecturesWeekly as (fd: FormData) => void}
+      action={async (data) => {
+        await scheduleLecturesWeekly(data);
+        setOpen(false);
+      }}
       onSubmit={(e) => {
         if (hasDates && !window.confirm(t(lang, "scheduleOverwriteConfirm"))) e.preventDefault();
       }}
