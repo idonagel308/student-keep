@@ -90,13 +90,15 @@ export default async function SemesterPage({
               startDate: formatDateInput(semester.startDate),
               endDate: formatDateInput(semester.endDate),
             }}
-          />
-          <DeleteButton
-            action={deleteSemester}
-            hidden={{ id: semester.id }}
-            label={t(lang, "delete")}
-            confirmMessage={t(lang, "deleteSemesterConfirm")}
-            className="btn btn-ghost-danger"
+            footer={
+              <DeleteButton
+                action={deleteSemester}
+                hidden={{ id: semester.id }}
+                label={t(lang, "deleteSemester")}
+                confirmMessage={t(lang, "deleteSemesterConfirm")}
+                className="btn btn-ghost-danger"
+              />
+            }
           />
         </div>
       </div>

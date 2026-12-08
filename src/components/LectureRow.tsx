@@ -94,18 +94,14 @@ export function LectureRow({
             <PdfIcon />
             {t(lang, "summary")}
           </a>
-          <form action={removeLectureSummary as (fd: FormData) => void}>
-            <input type="hidden" name="id" value={lecture.id} />
-            <input type="hidden" name="courseId" value={lecture.courseId} />
-            <button
-              type="submit"
-              className="btn btn-icon btn-ghost-danger"
-              style={{ width: 24, height: 24 }}
-              aria-label={t(lang, "removeSummary")}
-            >
-              ✕
-            </button>
-          </form>
+          <DeleteButton
+            action={removeLectureSummary}
+            hidden={{ id: lecture.id, courseId: lecture.courseId }}
+            label="✕"
+            ariaLabel={t(lang, "removeSummary")}
+            className="btn btn-icon btn-ghost-danger"
+            confirmMessage={t(lang, "removeFileConfirm")}
+          />
         </div>
       ) : showUpload ? (
         <ActionForm

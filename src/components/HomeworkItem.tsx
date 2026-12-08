@@ -172,18 +172,14 @@ function FileChip({
       <a href={url} target="_blank" rel="noopener noreferrer">
         {label}
       </a>
-      <form action={removeAction as (fd: FormData) => void}>
-        <input type="hidden" name="id" value={hwId} />
-        <input type="hidden" name="courseId" value={courseId} />
-        <input type="hidden" name="which" value={which} />
-        <button
-          type="submit"
-          style={{ color: "var(--color-accent-2)", background: "none", border: 0, cursor: "pointer" }}
-          aria-label={t(lang, "removeFileAria", which)}
-        >
-          ✕
-        </button>
-      </form>
+      <DeleteButton
+        action={removeAction}
+        hidden={{ id: hwId, courseId, which }}
+        label="✕"
+        ariaLabel={t(lang, "removeFileAria", which)}
+        className="btn btn-icon btn-ghost-danger"
+        confirmMessage={t(lang, "removeFileConfirm")}
+      />
     </span>
   );
 }
