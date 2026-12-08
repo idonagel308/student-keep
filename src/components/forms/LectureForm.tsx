@@ -30,7 +30,7 @@ export function LectureForm({
   /** The course's formatted time, shown so it's clear what "empty" falls back to. */
   courseTimeLabel: string;
   /** Extra actions under the form (their own forms, so not nested in it). */
-  footer?: React.ReactNode;
+  footer?: (close: () => void) => React.ReactNode;
   lang: Lang;
 }) {
   const id = useId();
@@ -109,7 +109,7 @@ export function LectureForm({
               </div>
             )}
           </ActionForm>
-          {footer && <div style={{ borderTop: "1px solid var(--color-divider)", paddingTop: 12 }}>{footer}</div>}
+          {footer && <div style={{ borderTop: "1px solid var(--color-divider)", paddingTop: 12 }}>{footer(close)}</div>}
         </>
       )}
     </Modal>
