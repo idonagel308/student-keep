@@ -77,12 +77,20 @@ describe("re-dating all lectures", () => {
     await click(buttonByText("Schedule weekly", c));
     c.querySelector<HTMLInputElement>('input[type="date"]')!.value = "2027-01-01";
     await submit(c.querySelector("form")!);
+    return c;
   }
 
   it("asks before replacing existing dates", async () => {
     await apply(true);
     expect(confirm).toHaveBeenCalledOnce();
     expect(scheduleLecturesWeekly).not.toHaveBeenCalled();
+  });
+
+  it("closes the form once the dates are applied", async () => {
+    confirm.mockReturnValue(true);
+    const c = await apply(true);
+    expect(scheduleLecturesWeekly).toHaveBeenCalledOnce();
+    expect(c.querySelector("form")).toBeNull();
   });
 
   it("doesn't ask when no lecture has a date yet", async () => {
