@@ -72,9 +72,9 @@ export default async function CoursePage({
   };
 
   return (
-    <div className="animate-in" style={{ paddingTop: 48 }}>
+    <div style={{ paddingTop: 48 }}>
       <div style={{ marginBottom: 8 }}>
-        <Link href={`/semesters/${course.semesterId}`} style={{ fontSize: 13 }}>
+        <Link href={`/semesters/${course.semesterId}`} className="back-link" style={{ fontSize: 13 }}>
           <span className="back-arrow">←</span> <bdi>{course.semester.name}</bdi>
         </Link>
       </div>
@@ -95,7 +95,7 @@ export default async function CoursePage({
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           {course.courseNumber && (
             <p style={{ fontSize: 14, color: "var(--color-neutral-600)", margin: 0 }}>
-              {course.courseNumber}
+              <bdi>{course.courseNumber}</bdi>
             </p>
           )}
           {course.credits != null && (
@@ -130,13 +130,15 @@ export default async function CoursePage({
               lectureEndTime: course.lectureEndTime,
               lectureIntervalWeeks: course.lectureIntervalWeeks,
             }}
-          />
-          <DeleteButton
-            action={deleteCourse}
-            hidden={{ id: course.id, semesterId: course.semesterId }}
-            label={t(lang, "delete")}
-            className="btn btn-ghost-danger"
-            confirmMessage={t(lang, "deleteCourseConfirm")}
+            footer={
+              <DeleteButton
+                action={deleteCourse}
+                hidden={{ id: course.id, semesterId: course.semesterId }}
+                label={t(lang, "deleteCourse")}
+                className="btn btn-ghost-danger"
+                confirmMessage={t(lang, "deleteCourseConfirm")}
+              />
+            }
           />
         </div>
         <CourseGrade
@@ -151,11 +153,78 @@ export default async function CoursePage({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
           gap: 40,
           marginTop: 42,
         }}
       >
+        <section>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              marginBottom: 12,
+            }}
+          >
+            <h2 style={{ fontSize: 22, margin: 0, fontFeatureSettings: "'tnum' 1" }}>
+              {t(lang, "homeworkDone", doneHw, totalHw)}
+            </h2>
+            <HomeworkForm
+              action={createHomework}
+              courseId={course.id}
+              title={t(lang, "addHomework")}
+              triggerLabel={t(lang, "addShort")}
+              lang={lang}
+            />
+          </div>
+          <ProgressBar value={doneHw} total={totalHw} className="mb-4" />
+
+          {upcoming.length > 0 && (
+            <div
+              className="card"
+              style={{ marginTop: 14, marginBottom: 18, gap: 8, padding: 14 }}
+            >
+              <p
+                style={{
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "var(--color-accent)",
+                  margin: 0,
+                }}
+              >
+                {t(lang, "upcomingDueDates")}
+              </p>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                {upcoming.map((h) => (
+                  <li
+                    key={h.id}
+                    style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 8, fontSize: 13 }}
+                  >
+                    <span style={{ flex: "1 1 150px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <bdi>{h.name}</bdi>
+                    </span>
+                    <span style={{ flexShrink: 0, fontSize: 11, color: dueColors[dueStatus(h.dueDate!)] }}>
+                      {formatDate(h.dueDate, lang)} · {dueLabel(h.dueDate!, lang)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {course.homework.length === 0 ? (
+            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>{t(lang, "noHomeworkYet")}</p>
+          ) : (
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+              {homeworkSorted.map((h) => (
+                <HomeworkItem key={h.id} hw={h} lang={lang} />
+              ))}
+            </ul>
+          )}
+        </section>
+
         <section>
           <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 26 }}>
             <ProgressRing pct={lecturePct} size={72} stroke={5} color={course.color ?? undefined} labelSize={16} />
@@ -196,79 +265,11 @@ export default async function CoursePage({
                 <ScheduleWeeklyButton
                   courseId={course.id}
                   intervalWeeks={course.lectureIntervalWeeks}
+                  hasDates={course.lectures.some((l) => l.scheduledDate)}
                   lang={lang}
                 />
               </div>
             </>
-          )}
-        </section>
-
-        <section>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 8,
-              marginBottom: 12,
-            }}
-          >
-            <h2 style={{ fontSize: 22, margin: 0, fontFeatureSettings: "'tnum' 1" }}>
-              {t(lang, "homeworkDone", doneHw, totalHw)}
-            </h2>
-            <HomeworkForm
-              action={createHomework}
-              courseId={course.id}
-              title={t(lang, "addHomework")}
-              triggerLabel={t(lang, "addShort")}
-              lang={lang}
-            />
-          </div>
-          <ProgressBar value={doneHw} total={totalHw} className="mb-4" />
-
-          {upcoming.length > 0 && (
-            <div
-              className="card"
-              style={{ marginTop: 14, marginBottom: 18, gap: 8, padding: 14 }}
-            >
-              <p
-                style={{
-                  fontSize: 11,
-                  fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  color: "var(--color-accent)",
-                  margin: 0,
-                }}
-              >
-                {t(lang, "upcomingDueDates")}
-              </p>
-              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-                {upcoming.map((h) => (
-                  <li
-                    key={h.id}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13 }}
-                  >
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      <bdi>{h.name}</bdi>
-                    </span>
-                    <span style={{ flexShrink: 0, fontSize: 11, color: dueColors[dueStatus(h.dueDate!)] }}>
-                      {formatDate(h.dueDate)} · {dueLabel(h.dueDate!)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {course.homework.length === 0 ? (
-            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>{t(lang, "noHomeworkYet")}</p>
-          ) : (
-            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-              {homeworkSorted.map((h) => (
-                <HomeworkItem key={h.id} hw={h} lang={lang} />
-              ))}
-            </ul>
           )}
         </section>
       </div>

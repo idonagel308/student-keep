@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/homework";
 import { formatDate, formatDateInput, dueLabel, dueStatus } from "@/lib/format";
 import { CheckToggle } from "@/components/CheckToggle";
+import { AttachIcon, PdfIcon } from "@/components/icons";
 import { t } from "@/lib/i18n/t";
 import type { Lang } from "@/lib/i18n/dictionary";
 import type { Homework } from "@/generated/prisma/client";
@@ -57,13 +58,14 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
             </h3>
             {hw.dueDate && (
               <span style={{ fontSize: 12, color: dueColors[dueStatus(hw.dueDate)] }}>
-                {formatDate(hw.dueDate)} · {dueLabel(hw.dueDate)}
+                {formatDate(hw.dueDate, lang)} · {dueLabel(hw.dueDate, lang)}
               </span>
             )}
           </div>
 
           {hw.details && (
             <p
+              dir="auto"
               style={{
                 marginTop: 4,
                 whiteSpace: "pre-wrap",
@@ -112,7 +114,7 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
               <p style={{ marginBottom: 4, fontSize: 11, fontWeight: 600, color: "var(--color-neutral-600)" }}>
                 {t(lang, "myTypedAnswer")}
               </p>
-              <p style={{ whiteSpace: "pre-wrap", fontSize: 13, margin: 0 }}>{hw.answerText}</p>
+              <p dir="auto" style={{ whiteSpace: "pre-wrap", fontSize: 13, margin: 0 }}>{hw.answerText}</p>
             </div>
           )}
 
@@ -169,21 +171,18 @@ function FileChip({
 }) {
   return (
     <span className="tag tag-neutral" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-      <a href={url} target="_blank" rel="noopener noreferrer">
+      <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+        {which === "answer" ? <PdfIcon size={13} /> : <AttachIcon size={13} />}
         {label}
       </a>
-      <form action={removeAction as (fd: FormData) => void}>
-        <input type="hidden" name="id" value={hwId} />
-        <input type="hidden" name="courseId" value={courseId} />
-        <input type="hidden" name="which" value={which} />
-        <button
-          type="submit"
-          style={{ color: "var(--color-accent-2)", background: "none", border: 0, cursor: "pointer" }}
-          aria-label={t(lang, "removeFileAria", which)}
-        >
-          ✕
-        </button>
-      </form>
+      <DeleteButton
+        action={removeAction}
+        hidden={{ id: hwId, courseId, which }}
+        label="✕"
+        ariaLabel={t(lang, which === "answer" ? "removeAnswerFile" : "removeAssignmentFile")}
+        className="btn btn-icon btn-ghost-danger"
+        confirmMessage={t(lang, "removeFileConfirm")}
+      />
     </span>
   );
 }

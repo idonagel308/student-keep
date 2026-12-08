@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { format } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { toggleHomework } from "@/app/actions/homework";
 import { CheckToggle } from "@/components/CheckToggle";
-import { formatDate, dueLabel, dueStatus } from "@/lib/format";
+import { formatDate, formatDayMonth, dueLabel, dueStatus } from "@/lib/format";
 import { requireUser } from "@/lib/dal";
 import { getLang } from "@/lib/i18n/getLang";
 import { t } from "@/lib/i18n/t";
@@ -48,7 +47,7 @@ export default async function WeekPage({
   // buildWeekView's slimmer semester type isn't enough for pace; take the full row.
   const fullSemester = semesters.find((s) => s.id === semester?.id);
 
-  const range = `${format(weekStart, "MMM d")} – ${format(weekEnd, "MMM d")}`;
+  const range = `${formatDayMonth(weekStart, lang)} – ${formatDayMonth(weekEnd, lang)}`;
   const headline = isCurrentWeek
     ? dueRows.length === 0
       ? t(lang, "nothingDueThisWeek")
@@ -61,14 +60,12 @@ export default async function WeekPage({
   const noSemester = isCurrentWeek ? t(lang, "noSemesterInProgress") : t(lang, "noSemesterThatWeek");
 
   return (
-    <div className="animate-in" style={{ paddingTop: 52 }}>
+    <div style={{ paddingTop: 52 }}>
       <GoogleNotice google={first(params.google)} error={first(params.error)} lang={lang} />
       <div style={{ maxWidth: 660 }}>
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
             marginBottom: 9,
           }}
@@ -79,7 +76,7 @@ export default async function WeekPage({
         <h1 style={{ fontSize: "clamp(38px,6vw,56px)", margin: "0 0 12px" }}>{headline}</h1>
         <p style={{ fontSize: 16, color: "var(--color-neutral-600)", margin: 0 }}>
           {semester
-            ? <><bdi>{semester.name}</bdi>{` · ${formatDate(semester.startDate)} – ${formatDate(semester.endDate)}`}</>
+            ? <><bdi>{semester.name}</bdi>{` · ${formatDate(semester.startDate, lang)} – ${formatDate(semester.endDate, lang)}`}</>
             : noSemester}
         </p>
       </div>
@@ -93,7 +90,7 @@ export default async function WeekPage({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
           gap: 40,
           marginTop: 42,
         }}
@@ -130,8 +127,8 @@ export default async function WeekPage({
                   labelWhenChecked={`${t(lang, "markNotDone")}: ${r.name}`}
                   labelWhenUnchecked={`${t(lang, "markDone")}: ${r.name}`}
                 />
-                <Link href={`/courses/${r.courseId}`} style={{ flex: 1, minWidth: 0 }}>
-                  <bdi style={{ display: "block", fontSize: "14.5px" }}>{r.name}</bdi>
+                <Link href={`/courses/${r.courseId}`} className="row-link" style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontSize: "14.5px" }}><bdi>{r.name}</bdi></span>
                   <span
                     style={{
                       display: "flex",
@@ -144,6 +141,7 @@ export default async function WeekPage({
                   >
                     <span
                       style={{
+                        flex: "none",
                         width: 7,
                         height: 7,
                         borderRadius: "50%",
@@ -161,13 +159,13 @@ export default async function WeekPage({
                       dueStatus(r.dueDate) === "overdue" ? "var(--color-accent-2)" : "var(--color-neutral-600)",
                   }}
                 >
-                  {dueLabel(r.dueDate)}
+                  {dueLabel(r.dueDate, lang)}
                 </span>
               </div>
             ))}
           </div>
           {dueRows.length === 0 && (
-            <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
               {isCurrentWeek ? t(lang, "emptyDue") : t(lang, "nothingDueThatWeek")}
             </p>
           )}
@@ -177,12 +175,14 @@ export default async function WeekPage({
           <h2 style={{ fontSize: 24, margin: "0 0 4px" }}>
             {isCurrentWeek ? t(lang, "lecturesThisWeek") : t(lang, "lecturesThatWeek")}
           </h2>
-          <p style={{ fontSize: "12.5px", color: "var(--color-neutral-600)", margin: "0 0 20px" }}>
-            {semester ? t(lang, "scheduledBetween", range) : "—"}
-          </p>
+          {semester && (
+            <p style={{ fontSize: "12.5px", color: "var(--color-neutral-600)", margin: "0 0 20px" }}>
+              {t(lang, "scheduledBetween", range)}
+            </p>
+          )}
           <WeekLectures rows={lectureRows} lang={lang} now={now} />
           {lectureRows.length === 0 && (
-            <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
               {!semester
                 ? noSemester
                 : isCurrentWeek

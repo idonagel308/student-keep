@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { submitKeepingValues } from "@/lib/submitKeepingValues";
+import { translateMessage } from "@/lib/i18n/errors";
 import { inputClass, labelClass, btnPrimary } from "@/components/ui";
 import { EyeIcon, EyeOffIcon } from "@/components/icons";
 import { t } from "@/lib/i18n/t";
@@ -67,6 +69,7 @@ export function AuthForm({ mode, action, lang }: Props) {
       action={formAction}
       onSubmit={(e) => {
         if (mismatch) e.preventDefault();
+        else submitKeepingValues(formAction)(e);
       }}
       style={{ display: "flex", flexDirection: "column", gap: 16 }}
     >
@@ -166,8 +169,8 @@ export function AuthForm({ mode, action, lang }: Props) {
       )}
 
       {state?.error && (
-        <div style={{ fontSize: "12.5px", color: "var(--color-accent-2)" }}>
-          {state.error}
+        <div role="alert" style={{ fontSize: "12.5px", color: "var(--color-accent-2)" }}>
+          {translateMessage(state.error, lang)}
         </div>
       )}
 

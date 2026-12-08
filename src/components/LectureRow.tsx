@@ -59,7 +59,7 @@ export function LectureRow({
       </span>
 
       <span style={{ minWidth: 0, flex: 1 }}>
-        <bdi
+        <span
           style={{
             display: "block",
             fontSize: 14,
@@ -67,15 +67,15 @@ export function LectureRow({
             textDecoration: lecture.watched ? "line-through" : "none",
           }}
         >
-          {lecture.title || t(lang, "lectureNumber", lecture.number)}
-        </bdi>
+          <bdi>{lecture.title || t(lang, "lectureNumber", lecture.number)}</bdi>
+        </span>
         <span style={{ display: "block", fontSize: 11.5, color: "var(--color-neutral-500)", fontFeatureSettings: "'tnum' 1" }}>
-          {lecture.scheduledDate ? formatDate(lecture.scheduledDate) : t(lang, "noDate")}
+          {lecture.scheduledDate ? formatDate(lecture.scheduledDate, lang) : t(lang, "noDate")}
           {time && (
-            // Always left-to-right so "10:00–12:00" doesn't get reordered
-            // inside a right-to-left (Hebrew) page.
-            <span dir="ltr" style={{ marginInlineStart: 8 }}>
-              {time}
+            // Isolated left-to-right so "10:00–12:00" isn't reordered in Hebrew;
+            // the margin sits on the outer span so it follows the page direction.
+            <span style={{ marginInlineStart: 8 }}>
+              <bdi dir="ltr">{time}</bdi>
             </span>
           )}
         </span>
@@ -89,23 +89,19 @@ export function LectureRow({
             rel="noopener noreferrer"
             className="btn btn-ghost"
             style={{ fontSize: 11, gap: 5 }}
-            title={lecture.summaryFileName ?? "Summary PDF"}
+            title={lecture.summaryFileName ?? t(lang, "summary")}
           >
             <PdfIcon />
             {t(lang, "summary")}
           </a>
-          <form action={removeLectureSummary as (fd: FormData) => void}>
-            <input type="hidden" name="id" value={lecture.id} />
-            <input type="hidden" name="courseId" value={lecture.courseId} />
-            <button
-              type="submit"
-              className="btn btn-icon btn-ghost-danger"
-              style={{ width: 24, height: 24 }}
-              aria-label={t(lang, "removeSummary")}
-            >
-              ✕
-            </button>
-          </form>
+          <DeleteButton
+            action={removeLectureSummary}
+            hidden={{ id: lecture.id, courseId: lecture.courseId }}
+            label="✕"
+            ariaLabel={t(lang, "removeSummary")}
+            className="btn btn-icon btn-ghost-danger"
+            confirmMessage={t(lang, "removeFileConfirm")}
+          />
         </div>
       ) : showUpload ? (
         <ActionForm
@@ -139,7 +135,7 @@ export function LectureRow({
           type="button"
           onClick={() => setShowUpload(true)}
           className="btn btn-icon btn-ghost"
-          aria-label={t(lang, "attach")}
+          aria-label={t(lang, "attachSummary")}
         >
           <AttachIcon />
         </button>
@@ -158,16 +154,18 @@ export function LectureRow({
         }}
         courseTimeLabel={formatTimeRange(courseTime)}
         footer={
-          lecture.scheduledDate &&
-          !lecture.watched && (
-            <DeleteButton
-              action={cancelLecture}
-              hidden={{ id: lecture.id }}
-              label={t(lang, "classCancelled")}
-              confirmMessage={t(lang, "cancelClassConfirm")}
-              className="btn btn-ghost-danger"
-            />
-          )
+          lecture.scheduledDate && !lecture.watched
+            ? (close) => (
+                <DeleteButton
+                  onDone={close}
+                  action={cancelLecture}
+                  hidden={{ id: lecture.id }}
+                  label={t(lang, "classCancelled")}
+                  confirmMessage={t(lang, "cancelClassConfirm")}
+                  className="btn btn-ghost-danger"
+                />
+              )
+            : undefined
         }
       />
     </li>

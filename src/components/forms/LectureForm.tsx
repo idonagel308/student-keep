@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm, type ActionState } from "@/components/ActionForm";
 import { inputClass, labelClass, btnPrimary, btnSecondary } from "@/components/ui";
@@ -29,9 +30,10 @@ export function LectureForm({
   /** The course's formatted time, shown so it's clear what "empty" falls back to. */
   courseTimeLabel: string;
   /** Extra actions under the form (their own forms, so not nested in it). */
-  footer?: React.ReactNode;
+  footer?: (close: () => void) => React.ReactNode;
   lang: Lang;
 }) {
+  const id = useId();
   return (
     <Modal
       closeLabel={t(lang, "close")}
@@ -54,17 +56,17 @@ export function LectureForm({
               <div className="space-y-4">
                 <input type="hidden" name="id" value={initial.id} />
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "lectureTitleLabel")}</label>
-                  <input
+                  <label className={labelClass} htmlFor={`${id}-lectureTitleLabel`}>{t(lang, "lectureTitleLabel")}</label>
+                  <input id={`${id}-lectureTitleLabel`}
                     name="title"
                     defaultValue={initial.title ?? ""}
-                    placeholder="e.g. Uniform continuity"
+                    placeholder={t(lang, "phLectureTitle")}
                     className={inputClass}
                   />
                 </div>
                 <div className="field">
-                  <label className={labelClass}>{t(lang, "scheduledDateLabel")}</label>
-                  <input
+                  <label className={labelClass} htmlFor={`${id}-scheduledDateLabel`}>{t(lang, "scheduledDateLabel")}</label>
+                  <input id={`${id}-scheduledDateLabel`}
                     type="date"
                     name="scheduledDate"
                     defaultValue={initial.scheduledDate}
@@ -107,7 +109,7 @@ export function LectureForm({
               </div>
             )}
           </ActionForm>
-          {footer && <div style={{ borderTop: "1px solid var(--color-divider)", paddingTop: 12 }}>{footer}</div>}
+          {footer && <div style={{ borderTop: "1px solid var(--color-divider)", paddingTop: 12 }}>{footer(close)}</div>}
         </>
       )}
     </Modal>

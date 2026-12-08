@@ -36,13 +36,11 @@ export default async function DegreePage() {
   const pct = required > 0 ? Math.min(1, stats.earned / required) : 0;
 
   return (
-    <div className="animate-in" style={{ paddingTop: 52 }}>
+    <div style={{ paddingTop: 52 }}>
       <div style={{ maxWidth: 660 }}>
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
             marginBottom: 9,
           }}
@@ -61,9 +59,7 @@ export default async function DegreePage() {
         <div>
           <div
             style={{
-              fontSize: 11,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
+              fontSize: 12,
               color: "var(--color-neutral-600)",
               marginBottom: 8,
             }}
@@ -113,7 +109,7 @@ export default async function DegreePage() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
           gap: 40,
           marginTop: 46,
         }}
@@ -121,12 +117,16 @@ export default async function DegreePage() {
         <section>
           <h2 style={{ fontSize: 24, margin: "0 0 20px" }}>{t(lang, "bySemester")}</h2>
           <div style={{ display: "flex", flexDirection: "column" }}>
+            {semesters.length === 0 && (
+              <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>{t(lang, "noSemestersYet")}</p>
+            )}
             {semesters.map((s) => {
               const sk = gpaStats(s.courses);
               return (
                 <Link
                   key={s.id}
                   href={`/semesters/${s.id}`}
+                  className="row-link"
                   style={{
                     display: "flex",
                     alignItems: "center",

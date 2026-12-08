@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm, type ActionState } from "@/components/ActionForm";
 import { PdfFileInput } from "@/components/forms/PdfFileInput";
@@ -36,6 +37,7 @@ export function HomeworkForm({
   title: string;
   lang: Lang;
 }) {
+  const id = useId();
   return (
     <Modal
       closeLabel={t(lang, "close")}
@@ -59,30 +61,30 @@ export function HomeworkForm({
               {initial && <input type="hidden" name="id" value={initial.id} />}
 
               <div className="field">
-                <label className={labelClass}>{t(lang, "assignmentName")}</label>
-                <input
+                <label className={labelClass} htmlFor={`${id}-assignmentName`}>{t(lang, "assignmentName")}</label>
+                <input id={`${id}-assignmentName`}
                   name="name"
                   required
                   defaultValue={initial?.name}
-                  placeholder="e.g. Problem set 3"
+                  placeholder={t(lang, "phAssignment")}
                   className={inputClass}
                 />
               </div>
 
               <div className="field">
-                <label className={labelClass}>{t(lang, "detailsLabel")}</label>
-                <textarea
+                <label className={labelClass} htmlFor={`${id}-detailsLabel`}>{t(lang, "detailsLabel")}</label>
+                <textarea id={`${id}-detailsLabel`}
                   name="details"
                   rows={3}
                   defaultValue={initial?.details ?? ""}
-                  placeholder="What's the task?"
+                  placeholder={t(lang, "phDetails")}
                   className={inputClass}
                 />
               </div>
 
               <div className="field">
-                <label className={labelClass}>{t(lang, "dueDateLabel")}</label>
-                <input
+                <label className={labelClass} htmlFor={`${id}-dueDateLabel`}>{t(lang, "dueDateLabel")}</label>
+                <input id={`${id}-dueDateLabel`}
                   type="date"
                   name="dueDate"
                   defaultValue={initial?.dueDate}
@@ -91,8 +93,8 @@ export function HomeworkForm({
               </div>
 
               <div className="field">
-                <label className={labelClass}>{t(lang, "assignmentPdfLabel")}</label>
-                <PdfFileInput
+                <label className={labelClass} htmlFor={`${id}-assignmentPdfLabel`}>{t(lang, "assignmentPdfLabel")}</label>
+                <PdfFileInput id={`${id}-assignmentPdfLabel`}
                   name="assignmentFile"
                   currentFileName={initial?.assignmentFileName}
                   lang={lang}
@@ -104,17 +106,17 @@ export function HomeworkForm({
                 style={{ border: "1px solid var(--color-divider)" }}
               >
                 <p className="mb-2 text-sm font-medium">{t(lang, "myAnswer")}</p>
-                <label className={labelClass}>{t(lang, "typedAnswer")}</label>
-                <textarea
+                <label className={labelClass} htmlFor={`${id}-typedAnswer`}>{t(lang, "typedAnswer")}</label>
+                <textarea id={`${id}-typedAnswer`}
                   name="answerText"
                   rows={3}
                   defaultValue={initial?.answerText ?? ""}
-                  placeholder="Type your answer here (optional)"
+                  placeholder={t(lang, "phAnswer")}
                   className={inputClass}
                 />
                 <div className="mt-3 field">
-                  <label className={labelClass}>{t(lang, "uploadAnswerPdf")}</label>
-                  <PdfFileInput
+                  <label className={labelClass} htmlFor={`${id}-uploadAnswerPdf`}>{t(lang, "uploadAnswerPdf")}</label>
+                  <PdfFileInput id={`${id}-uploadAnswerPdf`}
                     name="answerFile"
                     currentFileName={initial?.answerFileName}
                     lang={lang}

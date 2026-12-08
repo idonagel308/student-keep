@@ -22,14 +22,12 @@ function SemesterCard({ s, lang }: { s: SemesterWithCourses; lang: Lang }) {
   const p = semesterProgress(s.courses);
   return (
     <div className="card elev-sm card-link" style={{ padding: 20, gap: 16 }}>
-      <Link href={`/semesters/${s.id}`} style={{ display: "block" }}>
+      <Link href={`/semesters/${s.id}`} className="row-link" style={{ display: "block" }}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 14 }}>
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 6,
               }}
@@ -38,10 +36,14 @@ function SemesterCard({ s, lang }: { s: SemesterWithCourses; lang: Lang }) {
             </div>
             <div style={{ fontWeight: 600, fontSize: 22, lineHeight: 1.1 }}><bdi>{s.name}</bdi></div>
             <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 5 }}>
-              {formatDate(s.startDate)} – {formatDate(s.endDate)}
+              {formatDate(s.startDate, lang)} – {formatDate(s.endDate, lang)}
             </div>
           </div>
-          <ProgressRing pct={p.pct} />
+          {p.totalItems === 0 ? (
+            <span style={{ flex: "none", fontSize: 12, color: "var(--color-neutral-600)" }}>{t(lang, "noItems")}</span>
+          ) : (
+            <ProgressRing pct={p.pct} />
+          )}
         </div>
         <div
           style={{
@@ -123,7 +125,7 @@ export default async function SemestersPage() {
   };
 
   return (
-    <div className="animate-in" style={{ paddingTop: 52 }}>
+    <div style={{ paddingTop: 52 }}>
       <div style={{ maxWidth: 640 }}>
         <h1 style={{ fontSize: "clamp(34px,6vw,48px)", margin: "0 0 10px" }}>{t(lang, "semesters")}</h1>
         <p style={{ fontSize: 16, color: "var(--color-neutral-600)", margin: 0 }}>
@@ -139,9 +141,7 @@ export default async function SemestersPage() {
               <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 20 }}>
                 <span
                   style={{
-                    fontSize: 11,
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
+                    fontSize: 12,
                     color: g.key === "active" ? "var(--color-accent)" : "var(--color-neutral-600)",
                   }}
                 >
@@ -154,7 +154,7 @@ export default async function SemestersPage() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(272px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(min(272px, 100%), 1fr))",
                   gap: 22,
                 }}
               >

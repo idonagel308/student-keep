@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { submitKeepingValues } from "@/lib/submitKeepingValues";
+import { translateMessage } from "@/lib/i18n/errors";
+import { pageLang } from "@/lib/i18n/pageLang";
 
 /** `error` blocks success handling; `message` is an optional success note. */
 export type ActionState = { error?: string; message?: string } | undefined;
@@ -43,16 +46,16 @@ export function ActionForm({
   }, [pending, state, onSuccess, resetOnSuccess]);
 
   return (
-    <form ref={formRef} action={formAction} className={className}>
+    <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className={className}>
       {children(pending)}
       {state?.error && (
         <p className="mt-2 text-sm" role="alert" style={{ color: "var(--color-accent-2)" }}>
-          {state.error}
+          {translateMessage(state.error, pageLang())}
         </p>
       )}
       {!state?.error && state?.message && (
         <p className="mt-2 text-sm" role="status" style={{ color: "var(--color-accent-700)" }}>
-          {state.message}
+          {translateMessage(state.message, pageLang())}
         </p>
       )}
     </form>

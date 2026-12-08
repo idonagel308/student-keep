@@ -13,11 +13,10 @@ export default async function LoginPage() {
 
   return (
     <main
-      className="animate-in"
       style={{
         minHeight: "60vh",
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
         gap: 48,
         alignItems: "center",
         padding: "60px 0",
@@ -26,9 +25,7 @@ export default async function LoginPage() {
       <div>
         <div
           style={{
-            fontSize: 10,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
+            fontSize: 12,
             color: "var(--color-accent)",
             marginBottom: 12,
           }}

@@ -39,14 +39,12 @@ export default async function SemesterPage({
 
   const now = new Date();
   return (
-    <div className="animate-in" style={{ paddingTop: 48 }}>
+    <div style={{ paddingTop: 48 }}>
       <div style={{ marginBottom: 8 }}>
-        <Link href="/semesters" style={{ fontSize: 13 }}>
+        <Link href="/semesters" className="back-link" style={{ fontSize: 13 }}>
           <span className="back-arrow">←</span> {t(lang, "semesters")}
         </Link>
       </div>
-
-      <SemesterPace semester={semester} now={now} lang={lang} />
 
       <div
         style={{
@@ -61,9 +59,7 @@ export default async function SemesterPage({
         <div>
           <div
             style={{
-              fontSize: 10,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
+              fontSize: 12,
               color: "var(--color-accent)",
               marginBottom: 8,
             }}
@@ -74,7 +70,7 @@ export default async function SemesterPage({
             <bdi>{semester.name}</bdi>
           </h1>
           <p style={{ fontSize: 14, color: "var(--color-neutral-600)", margin: 0 }}>
-            {formatDate(semester.startDate)} – {formatDate(semester.endDate)}
+            {formatDate(semester.startDate, lang)} – {formatDate(semester.endDate, lang)}
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -90,26 +86,30 @@ export default async function SemesterPage({
               startDate: formatDateInput(semester.startDate),
               endDate: formatDateInput(semester.endDate),
             }}
-          />
-          <DeleteButton
-            action={deleteSemester}
-            hidden={{ id: semester.id }}
-            label={t(lang, "delete")}
-            confirmMessage={t(lang, "deleteSemesterConfirm")}
-            className="btn btn-ghost-danger"
+            footer={
+              <DeleteButton
+                action={deleteSemester}
+                hidden={{ id: semester.id }}
+                label={t(lang, "deleteSemester")}
+                confirmMessage={t(lang, "deleteSemesterConfirm")}
+                className="btn btn-ghost-danger"
+              />
+            }
           />
         </div>
       </div>
 
+      <SemesterPace semester={semester} now={now} lang={lang} />
+
       {semester.courses.length === 0 && (
-        <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+        <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
           {t(lang, "noCoursesYet")}
         </p>
       )}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(290px, 100%), 1fr))",
           gap: 22,
         }}
       >
@@ -117,10 +117,12 @@ export default async function SemesterPage({
             const p = courseProgress(c);
             return (
               <div key={c.id} className="card elev-sm card-link" style={{ padding: 20, gap: 16 }}>
-                <Link href={`/courses/${c.id}`} style={{ display: "block" }}>
+                <Link href={`/courses/${c.id}`} className="row-link" style={{ display: "block" }}>
                   <div
                     style={{
                       display: "flex",
+                      // a long course number drops to its own line instead of squeezing the name
+                      flexWrap: "wrap",
                       alignItems: "center",
                       gap: 8,
                       marginBottom: 5,
@@ -140,7 +142,7 @@ export default async function SemesterPage({
                     <bdi style={{ fontWeight: 600, fontSize: 19 }}>{c.name}</bdi>
                     {c.courseNumber && (
                       <span style={{ fontSize: 12, color: "var(--color-neutral-600)" }}>
-                        {c.courseNumber}
+                        <bdi>{c.courseNumber}</bdi>
                       </span>
                     )}
                   </div>

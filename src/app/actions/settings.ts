@@ -55,6 +55,7 @@ export async function setDegreeSettings(
 
   revalidatePath("/degree");
   revalidatePath("/");
+  return { message: "Saved." };
 }
 
 /**

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useId } from "react";
 import { Modal } from "@/components/Modal";
 import { ActionForm } from "@/components/ActionForm";
 import { logout, deleteAccount } from "@/app/actions/auth";
 import { DeleteButton } from "@/components/DeleteButton";
+import { SubmitButton } from "@/components/SubmitButton";
 import {
   setLanguage,
   setDegreeSettings,
@@ -12,16 +13,10 @@ import {
   disconnectGoogleCalendar,
 } from "@/app/actions/settings";
 import { inputClass, labelClass, btnPrimary } from "@/components/ui";
+import { applyTheme, useTheme } from "@/lib/theme";
 import { GearIcon, LogoutIcon } from "@/components/icons";
 import { t } from "@/lib/i18n/t";
 import type { Lang } from "@/lib/i18n/dictionary";
-
-const THEME_STORAGE_KEY = "theme";
-
-function currentTheme(): "light" | "dark" {
-  if (typeof document === "undefined") return "light";
-  return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-}
 
 function segStyle(active: boolean): string {
   return active ? "btn btn-primary" : "btn btn-secondary";
@@ -40,20 +35,12 @@ export function Settings({
   creditsRequired: number | null;
   google: { connected: boolean; syncLectures: boolean; syncHomework: boolean; syncExams: boolean };
 }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const id = useId();
+  const theme = useTheme();
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTheme(currentTheme());
-  }, []);
-
-  function applyTheme(next: "light" | "dark") {
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    window.localStorage.setItem(THEME_STORAGE_KEY, next);
-  }
-
-  const initial = (user.name || user.email).charAt(0).toUpperCase();
+  // by grapheme: charAt(0) would cut an emoji in half
+  const [first] = new Intl.Segmenter().segment(user.name || user.email);
+  const initial = first.segment.toUpperCase();
 
   return (
     <Modal
@@ -76,9 +63,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -86,10 +71,10 @@ export function Settings({
               {t(lang, "appearance")}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" className={segStyle(theme === "light")} onClick={() => applyTheme("light")}>
+              <button type="button" className={segStyle(theme === "light")} aria-pressed={theme === "light"} onClick={() => applyTheme("light")}>
                 {t(lang, "day")}
               </button>
-              <button type="button" className={segStyle(theme === "dark")} onClick={() => applyTheme("dark")}>
+              <button type="button" className={segStyle(theme === "dark")} aria-pressed={theme === "dark"} onClick={() => applyTheme("dark")}>
                 {t(lang, "night")}
               </button>
             </div>
@@ -99,9 +84,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -111,15 +94,15 @@ export function Settings({
             <div style={{ display: "flex", gap: 8 }}>
               <form action={setLanguage}>
                 <input type="hidden" name="lang" value="en" />
-                <button type="submit" className={segStyle(lang === "en")}>
+                <SubmitButton className={segStyle(lang === "en")}>
                   {t(lang, "english")}
-                </button>
+                </SubmitButton>
               </form>
               <form action={setLanguage}>
                 <input type="hidden" name="lang" value="he" />
-                <button type="submit" className={segStyle(lang === "he")}>
+                <SubmitButton className={segStyle(lang === "he")}>
                   {t(lang, "hebrew")}
-                </button>
+                </SubmitButton>
               </form>
             </div>
             <p style={{ fontSize: "11.5px", color: "var(--color-neutral-500)", margin: "10px 0 0", lineHeight: 1.5 }}>
@@ -131,9 +114,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -144,8 +125,8 @@ export function Settings({
               {(pending) => (
                 <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "degreeNameLabel")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-degreeNameLabel`}>{t(lang, "degreeNameLabel")}</label>
+                    <input id={`${id}-degreeNameLabel`}
                       name="degreeName"
                       defaultValue={degreeName ?? ""}
                       placeholder={t(lang, "degreeNamePlaceholder")}
@@ -153,8 +134,8 @@ export function Settings({
                     />
                   </div>
                   <div className="field">
-                    <label className={labelClass}>{t(lang, "creditsRequiredLabel")}</label>
-                    <input
+                    <label className={labelClass} htmlFor={`${id}-creditsRequiredLabel`}>{t(lang, "creditsRequiredLabel")}</label>
+                    <input id={`${id}-creditsRequiredLabel`}
                       type="number"
                       name="creditsRequired"
                       min={0}
@@ -177,9 +158,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -234,9 +213,9 @@ export function Settings({
                   )}
                 </ActionForm>
                 <form action={disconnectGoogleCalendar}>
-                  <button type="submit" className="btn btn-secondary btn-block" style={{ marginTop: 8 }}>
+                  <SubmitButton className="btn btn-secondary btn-block" style={{ marginTop: 8 }}>
                     {t(lang, "disconnectGoogle")}
-                  </button>
+                  </SubmitButton>
                 </form>
               </>
             )}
@@ -246,9 +225,7 @@ export function Settings({
           <div>
             <div
               style={{
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
+                fontSize: 12,
                 color: "var(--color-accent)",
                 marginBottom: 10,
               }}
@@ -280,14 +257,13 @@ export function Settings({
               </div>
             </div>
             <form action={logout}>
-              <button
-                type="submit"
+              <SubmitButton
                 className="btn btn-secondary btn-block"
                 style={{ marginTop: 16, gap: 7, color: "var(--color-accent-2)" }}
               >
                 <LogoutIcon />
                 {t(lang, "logOut")}
-              </button>
+              </SubmitButton>
             </form>
           </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { btnDanger } from "./ui";
+import { SubmitButton } from "./SubmitButton";
 
 export function DeleteButton({
   action,
@@ -9,6 +10,7 @@ export function DeleteButton({
   ariaLabel,
   confirmMessage = "Are you sure? This cannot be undone.",
   className,
+  onDone,
 }: {
   action: (formData: FormData) => Promise<unknown>;
   hidden: Record<string, string>;
@@ -16,10 +18,15 @@ export function DeleteButton({
   ariaLabel?: string;
   confirmMessage?: string;
   className?: string;
+  /** Runs after the action, for callers that stay on screen. */
+  onDone?: () => void;
 }) {
   return (
     <form
-      action={action as (formData: FormData) => void}
+      action={async (data) => {
+        await action(data);
+        onDone?.();
+      }}
       onSubmit={(e) => {
         if (!window.confirm(confirmMessage)) e.preventDefault();
       }}
@@ -27,9 +34,9 @@ export function DeleteButton({
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <button type="submit" className={className ?? btnDanger} aria-label={ariaLabel}>
+      <SubmitButton className={className ?? btnDanger} aria-label={ariaLabel}>
         {label}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

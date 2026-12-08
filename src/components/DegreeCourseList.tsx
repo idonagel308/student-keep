@@ -53,6 +53,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
       <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 20, maxWidth: 340 }}>
         <input
           type="search"
+          aria-label={t(lang, "searchCourses")}
           placeholder={t(lang, "searchCourses")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -65,6 +66,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
           <Link
             key={c.id}
             href={`/courses/${c.id}`}
+            className="row-link"
             style={{
               display: "flex",
               alignItems: "center",
@@ -87,7 +89,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
               <div style={{ fontSize: "14.5px" }}>
                 <bdi>{c.name}</bdi>
                 {c.courseNumber && (
-                  <span style={{ color: "var(--color-neutral-600)" }}> · {c.courseNumber}</span>
+                  <span style={{ color: "var(--color-neutral-600)" }}> · <bdi>{c.courseNumber}</bdi></span>
                 )}
               </div>
               <div style={{ fontSize: "11.5px", color: "var(--color-neutral-600)", marginTop: 3 }}>
@@ -102,7 +104,7 @@ export function DegreeCourseList({ courses, lang }: { courses: DegreeCourse[]; l
         ))}
       </div>
       {list.length === 0 && (
-        <p style={{ fontSize: 14, color: "var(--color-neutral-600)", fontStyle: "italic" }}>
+        <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
           {q ? t(lang, "noMatches") : t(lang, "noGrades")}
         </p>
       )}
