@@ -769,7 +769,7 @@ label.file-drop {
   border-top: 1px solid var(--color-divider);
 }
 .wk-cell {
-  padding: 10px;
+  padding: 12px;
   border-inline-start: 1px solid var(--color-divider);
   min-height: 62px;
 }
@@ -788,7 +788,7 @@ label.file-drop {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .wk-line {
   display: flex;
@@ -857,7 +857,14 @@ label.file-drop {
   font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+/* Side by side with another lecture: names only, tighter, full details in the tooltip. */
+.wk-block[data-narrow] {
+  padding: 4px;
+}
+.wk-block[data-narrow] .wk-time {
+  display: none;
 }
 .wk-list {
   display: none;
@@ -938,11 +945,18 @@ label.file-drop {
 }
 .side-sub {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   margin-top: 2px;
   font-size: 13px;
   color: var(--color-neutral-700);
+}
+.side-sub > .wk-dot {
+  margin-top: 6px;
+}
+.side-sub-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .side-day {
   display: flex;

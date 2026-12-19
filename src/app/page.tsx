@@ -128,10 +128,10 @@ export default async function WeekPage({
                   labelWhenUnchecked={`${t(lang, "markDone")}: ${r.name}`}
                 />
                 <Link href={`/courses/${r.courseId}`} className="row-link" style={{ flex: 1, minWidth: 0 }}>
-                  <span className="side-name"><bdi>{r.name}</bdi></span>
+                  <span className="side-name clamp-3" title={r.name}><bdi>{r.name}</bdi></span>
                   <span className="side-sub">
                     <span className="wk-dot" style={{ background: r.courseColor ?? "var(--color-accent)", borderRadius: "50%", marginTop: 0 }} />
-                    <bdi>{r.courseName}</bdi>
+                    <span className="side-sub-text clamp-3"><bdi>{r.courseName}</bdi></span>
                   </span>
                 </Link>
                 <span className="chip num" data-status={dueStatus(r.dueDate)}>

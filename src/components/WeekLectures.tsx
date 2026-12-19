@@ -73,13 +73,15 @@ function LectureItem({ l, lang }: { l: WeekLectureRow; lang: Lang }) {
         <span className="side-name"><bdi>{lectureName}</bdi></span>
         <span className="side-sub">
           <span className="wk-dot" style={{ background: l.courseColor ?? "var(--color-accent)", borderRadius: 2, marginTop: 0 }} />
-          <bdi>{l.courseName}</bdi>
-          {l.timeLabel && (
-            <>
-              {" · "}
-              <bdi className="num" dir="ltr">{l.timeLabel}</bdi>
-            </>
-          )}
+          <span className="side-sub-text clamp-3">
+            <bdi>{l.courseName}</bdi>
+            {l.timeLabel && (
+              <>
+                {" · "}
+                <bdi className="num" dir="ltr">{l.timeLabel}</bdi>
+              </>
+            )}
+          </span>
         </span>
       </Link>
     </div>

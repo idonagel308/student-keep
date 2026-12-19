@@ -120,6 +120,7 @@ export function WeekCalendar({
                   key={`${item.type}-${item.id}`}
                   href={item.href}
                   className="wk-block"
+                  data-narrow={cols > 1 || undefined}
                   title={[`${item.time}${item.endTime ? `–${item.endTime}` : ""}`, item.courseName, item.label].join(" · ")}
                   style={{
                     top: ((startMin - startHour * 60) / 60) * HOUR_PX,
