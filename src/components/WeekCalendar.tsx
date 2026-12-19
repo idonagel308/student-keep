@@ -45,7 +45,7 @@ function ItemChip({ item, extra }: { item: WeekCalendarItem; extra: boolean }) {
         display: "flex",
         flexDirection: "column",
         alignItems: "flex-start",
-        fontSize: 10.5,
+        fontSize: 11,
         lineHeight: 1.3,
         padding: "3px 6px",
         borderRadius: "var(--radius-sm)",
@@ -141,7 +141,7 @@ export function WeekCalendar({
                   style={{
                     all: "unset",
                     cursor: "pointer",
-                    fontSize: 10.5,
+                    fontSize: 11,
                     color: "var(--color-accent)",
                     padding: "2px 6px",
                   }}
@@ -150,7 +150,7 @@ export function WeekCalendar({
                 </button>
               )}
               {day.items.length === 0 && (
-                <span style={{ fontSize: 10, color: "var(--color-neutral-500)" }}>
+                <span style={{ fontSize: 11, color: "var(--color-neutral-500)" }}>
                   {t(lang, "emptyDay")}
                 </span>
               )}
