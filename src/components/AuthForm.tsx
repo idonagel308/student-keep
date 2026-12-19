@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitKeepingValues } from "@/lib/submitKeepingValues";
 import { translateMessage } from "@/lib/i18n/errors";
 import { inputClass, labelClass, btnPrimary } from "@/components/ui";
@@ -63,6 +63,17 @@ export function AuthForm({ mode, action, lang }: Props) {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const mismatch = isSignup && confirmPassword.length > 0 && confirmPassword !== password;
+
+  // A refused attempt shakes the button the person just pressed; the error
+  // text below carries the meaning, so reduced motion simply skips the shake.
+  const submitRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!state?.error || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    submitRef.current?.animate?.(
+      [0, -6, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+      { duration: 350, easing: "ease-out" }
+    );
+  }, [state]);
 
   return (
     <form
@@ -175,6 +186,7 @@ export function AuthForm({ mode, action, lang }: Props) {
       )}
 
       <button
+        ref={submitRef}
         type="submit"
         disabled={pending || mismatch}
         className={`${btnPrimary} btn-block`}
