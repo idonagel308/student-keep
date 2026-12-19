@@ -57,8 +57,10 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
               <bdi>{hw.name}</bdi>
             </h3>
             {hw.dueDate && (
-              <span style={{ fontSize: 12, color: dueColors[dueStatus(hw.dueDate)] }}>
-                {formatDate(hw.dueDate, lang)} · {dueLabel(hw.dueDate, lang)}
+              // Finished work keeps its date but stops warning.
+              <span style={{ fontSize: 12, color: hw.completed ? dueColors.upcoming : dueColors[dueStatus(hw.dueDate)] }}>
+                {formatDate(hw.dueDate, lang)}
+                {!hw.completed && <> · {dueLabel(hw.dueDate, lang)}</>}
               </span>
             )}
           </div>
@@ -127,6 +129,15 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
               triggerClassName="btn btn-ghost"
               triggerAriaLabel={`${t(lang, "edit")} ${hw.name}`}
               lang={lang}
+              footer={
+                <DeleteButton
+                  action={deleteHomework}
+                  hidden={{ id: hw.id, courseId: hw.courseId }}
+                  label={t(lang, "delete")}
+                  className="btn btn-ghost-danger"
+                  confirmMessage={t(lang, "deleteHomeworkConfirm")}
+                />
+              }
               initial={{
                 id: hw.id,
                 name: hw.name,
@@ -136,14 +147,6 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
                 assignmentFileName: hw.assignmentFileName,
                 answerFileName: hw.answerFileName,
               }}
-            />
-            <DeleteButton
-              action={deleteHomework}
-              hidden={{ id: hw.id, courseId: hw.courseId }}
-              label={t(lang, "delete")}
-              ariaLabel={`${t(lang, "delete")} ${hw.name}`}
-              className="btn btn-ghost-danger"
-              confirmMessage={t(lang, "deleteHomeworkConfirm")}
             />
           </div>
         </div>

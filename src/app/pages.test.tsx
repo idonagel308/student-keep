@@ -63,6 +63,24 @@ describe("page headers", () => {
   });
 });
 
+describe("destructive buttons", () => {
+  it("are not parked next to Edit on a course card", async () => {
+    expect(await semester()).not.toMatch(/aria-label="Delete /);
+  });
+
+  it("are not parked next to Edit on a homework item", async () => {
+    db.course.homework = [{ id: "h1", courseId: "c1", name: "Set 1", details: null, dueDate: null, completed: false, answerText: null, assignmentFileUrl: null, assignmentFileName: null, answerFileUrl: null, answerFileName: null }] as never;
+    expect(await course()).not.toMatch(/aria-label="Delete /);
+    db.course.homework = [];
+  });
+});
+
+describe("long names", () => {
+  it("are held to three lines on a course card, with the full name on hover", async () => {
+    expect(await semester()).toMatch(/class="clamp-3" dir="auto" title="Algebra"/);
+  });
+});
+
 describe("layout", () => {
   it("puts homework before the long lecture list on the course page", async () => {
     const html = await course();

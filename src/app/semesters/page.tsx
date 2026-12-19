@@ -5,7 +5,7 @@ import { SemesterForm } from "@/components/forms/SemesterForm";
 import { DeleteButton } from "@/components/DeleteButton";
 import { ProgressBar } from "@/components/ProgressBar";
 import { ProgressRing } from "@/components/ProgressRing";
-import { EditIcon, DeleteIcon, PlusIcon } from "@/components/icons";
+import { EditIcon, PlusIcon } from "@/components/icons";
 import { semesterProgress, type CourseWithChildren } from "@/lib/progress";
 import { formatDate, formatDateInput } from "@/lib/format";
 import { requireUser } from "@/lib/dal";
@@ -34,7 +34,7 @@ function SemesterCard({ s, lang }: { s: SemesterWithCourses; lang: Lang }) {
             >
               {t(lang, "semesterKicker")}
             </div>
-            <div style={{ fontWeight: 600, fontSize: 22, lineHeight: 1.1 }}><bdi>{s.name}</bdi></div>
+            <div className="clamp-3" dir="auto" title={s.name} style={{ fontWeight: 600, fontSize: 22, lineHeight: 1.1 }}><bdi>{s.name}</bdi></div>
             <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 5 }}>
               {formatDate(s.startDate, lang)} – {formatDate(s.endDate, lang)}
             </div>
@@ -76,14 +76,15 @@ function SemesterCard({ s, lang }: { s: SemesterWithCourses; lang: Lang }) {
             startDate: formatDateInput(s.startDate),
             endDate: formatDateInput(s.endDate),
           }}
-        />
-        <DeleteButton
-          action={deleteSemester}
-          hidden={{ id: s.id }}
-          label={<DeleteIcon />}
-          ariaLabel={`${t(lang, "delete")} ${s.name}`}
-          className="btn btn-icon btn-ghost-danger"
-          confirmMessage={t(lang, "deleteSemesterConfirm")}
+          footer={
+            <DeleteButton
+              action={deleteSemester}
+              hidden={{ id: s.id }}
+              label={t(lang, "deleteSemester")}
+              className="btn btn-ghost-danger"
+              confirmMessage={t(lang, "deleteSemesterConfirm")}
+            />
+          }
         />
       </div>
     </div>

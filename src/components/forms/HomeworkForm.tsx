@@ -26,6 +26,7 @@ export function HomeworkForm({
   triggerClassName,
   triggerAriaLabel,
   title,
+  footer,
   lang,
 }: {
   action: (prevState: ActionState, formData: FormData) => Promise<ActionState>;
@@ -35,6 +36,8 @@ export function HomeworkForm({
   triggerClassName?: string;
   triggerAriaLabel?: string;
   title: string;
+  /** Extra actions under the form (their own forms, so not nested in it). */
+  footer?: React.ReactNode;
   lang: Lang;
 }) {
   const id = useId();
@@ -54,6 +57,7 @@ export function HomeworkForm({
       )}
     >
       {(close) => (
+        <>
         <ActionForm action={action} onSuccess={close}>
           {(pending) => (
             <div className="space-y-4">
@@ -135,6 +139,8 @@ export function HomeworkForm({
             </div>
           )}
         </ActionForm>
+        {footer && <div style={{ borderTop: "1px solid var(--color-divider)", paddingTop: 12 }}>{footer}</div>}
+        </>
       )}
     </Modal>
   );

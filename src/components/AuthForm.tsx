@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitKeepingValues } from "@/lib/submitKeepingValues";
 import { translateMessage } from "@/lib/i18n/errors";
 import { inputClass, labelClass, btnPrimary } from "@/components/ui";
@@ -32,14 +32,15 @@ function PasswordToggle({
       aria-label={shown ? t(lang, "hidePassword") : t(lang, "showPassword")}
       style={{
         position: "absolute",
-        insetInlineEnd: 4,
+        insetInlineEnd: 0,
         top: "50%",
         transform: "translateY(-50%)",
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        width: 28,
-        height: 28,
+        // 44px: the smallest comfortable touch target.
+        width: 44,
+        height: 44,
         padding: 0,
         border: 0,
         background: "transparent",
@@ -63,6 +64,17 @@ export function AuthForm({ mode, action, lang }: Props) {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const mismatch = isSignup && confirmPassword.length > 0 && confirmPassword !== password;
+
+  // A refused attempt shakes the button the person just pressed; the error
+  // text below carries the meaning, so reduced motion simply skips the shake.
+  const submitRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!state?.error || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    submitRef.current?.animate?.(
+      [0, -6, 6, -4, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+      { duration: 350, easing: "ease-out" }
+    );
+  }, [state]);
 
   return (
     <form
@@ -111,7 +123,7 @@ export function AuthForm({ mode, action, lang }: Props) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
-            style={{ paddingInlineEnd: 36 }}
+            style={{ paddingInlineEnd: 44 }}
           />
           <PasswordToggle shown={showPassword} onClick={() => setShowPassword((v) => !v)} lang={lang} />
         </div>
@@ -137,7 +149,7 @@ export function AuthForm({ mode, action, lang }: Props) {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className={inputClass}
-              style={{ paddingInlineEnd: 36 }}
+              style={{ paddingInlineEnd: 44 }}
             />
             <PasswordToggle shown={showConfirm} onClick={() => setShowConfirm((v) => !v)} lang={lang} />
           </div>
@@ -175,6 +187,7 @@ export function AuthForm({ mode, action, lang }: Props) {
       )}
 
       <button
+        ref={submitRef}
         type="submit"
         disabled={pending || mismatch}
         className={`${btnPrimary} btn-block`}
