@@ -7,25 +7,28 @@
    ========================================================================== */
 
 :root {
-  --color-bg: #f3f2f2;
-  --color-surface: #eae9e9;
-  --color-text: #201e1d;
+  --color-bg: #f2f1ed;
+  --color-surface: #fbfbf9;
+  --color-text: #16181b;
   /* Darkened so text in these colors passes WCAG AA (4.5:1) on bg and surface. */
-  --color-accent: #007092;
-  --color-accent-2: #c90066;
-  --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+  --color-accent: #00708f;
+  --color-accent-2: #b3261e;
+  /* Amber: the catch-up gap and homework due soon. Overdue and errors use accent-2. */
+  --color-warn: #8a4b00;
+  --color-warn-bg: #fbe9c8;
+  --color-divider: #dcdad3;
   /* Fields, checkboxes and radios need 3:1 against the page; dividers don't. */
-  --color-control-border: #827d7c;
+  --color-control-border: #7d828a;
 
-  --color-neutral-100: #f8f4f4;
-  --color-neutral-200: #eae7e7;
-  --color-neutral-300: #d7d3d3;
-  --color-neutral-400: #bab6b6;
-  --color-neutral-500: #6b6767;
-  --color-neutral-600: #656161;
-  --color-neutral-700: #605d5d;
-  --color-neutral-800: #444141;
-  --color-neutral-900: #2d2b2b;
+  --color-neutral-100: #f7f6f2;
+  --color-neutral-200: #eceae4;
+  --color-neutral-300: #dcdad3;
+  --color-neutral-400: #bdbab2;
+  --color-neutral-500: #62676f;
+  --color-neutral-600: #5a5f67;
+  --color-neutral-700: #4a4f57;
+  --color-neutral-800: #32363c;
+  --color-neutral-900: #16181b;
 
   --color-accent-100: #e9f8ff;
   --color-accent-200: #cbeeff;
@@ -37,19 +40,20 @@
   --color-accent-800: #004961;
   --color-accent-900: #0a303e;
 
-  --color-accent-2-100: #fff1f4;
+  --color-accent-2-100: #fde7e4;
   --color-accent-2-200: #ffdee6;
   --color-accent-2-300: #ffc0d0;
   --color-accent-2-400: #ff90b1;
   --color-accent-2-500: #ff458e;
-  --color-accent-2-600: #d82071;
-  --color-accent-2-700: #aa0b56;
-  --color-accent-2-800: #790e3d;
+  --color-accent-2-600: #b3261e;
+  --color-accent-2-700: #96201a;
+  --color-accent-2-800: #7a1a14;
   --color-accent-2-900: #4b1528;
 
-  --font-heading: var(--font-source-serif, "Source Serif 4"), system-ui, sans-serif;
-  --font-heading-weight: 600;
-  --font-body: var(--font-source-serif, "Source Serif 4"), system-ui, sans-serif;
+  --font-heading: var(--font-plex-sans, "IBM Plex Sans"), system-ui, sans-serif;
+  --font-heading-weight: 500;
+  --font-body: var(--font-plex-sans, "IBM Plex Sans"), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, monospace;
 
   --space-1: 5px;
   --space-2: 10px;
@@ -58,9 +62,9 @@
   --space-6: 30px;
   --space-8: 40px;
 
-  --radius-sm: 1px;
-  --radius-md: 2px;
-  --radius-lg: 4px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -69,45 +73,46 @@
   --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
 }
 
-/* dir="rtl" (Hebrew) swaps to Noto Serif Hebrew — Source Serif 4's own
-   Hebrew glyphs aren't used for RTL. */
+/* dir="rtl" (Hebrew) swaps to IBM Plex Sans Hebrew, drawn to match Plex Sans. */
 [dir="rtl"] {
-  --font-heading: var(--font-hebrew-serif, "Noto Serif Hebrew"), system-ui, sans-serif;
-  --font-body: var(--font-hebrew-serif, "Noto Serif Hebrew"), system-ui, sans-serif;
+  --font-heading: var(--font-plex-hebrew, "IBM Plex Sans Hebrew"), system-ui, sans-serif;
+  --font-body: var(--font-plex-hebrew, "IBM Plex Sans Hebrew"), system-ui, sans-serif;
 }
 
 /* Manually toggled via data-theme on <html>, persisted to localStorage —
    not prefers-color-scheme; see ThemeToggle.tsx. */
 :root[data-theme="dark"] {
-  --color-bg: #1a1918;
-  --color-surface: #242221;
-  --color-text: #f1ede8;
-  --color-divider: color-mix(in srgb, #f1ede8 18%, transparent);
-  --color-control-border: #807b79;
+  --color-bg: #0e1012;
+  --color-surface: #16191c;
+  --color-text: #e8eaed;
+  --color-divider: #2b3035;
+  --color-control-border: #7b8189;
 
-  --color-neutral-100: #2b2827;
-  --color-neutral-200: #332f2e;
-  --color-neutral-300: #3d3937;
-  --color-neutral-400: #5a5654;
-  --color-neutral-500: #928d8b;
-  --color-neutral-600: #a5a09d;
-  --color-neutral-700: #c4bfba;
-  --color-neutral-800: #ded9d4;
-  --color-neutral-900: #f1ede8;
+  --color-neutral-100: #1d2125;
+  --color-neutral-200: #23282c;
+  --color-neutral-300: #2b3035;
+  --color-neutral-400: #4a5056;
+  --color-neutral-500: #9097a0;
+  --color-neutral-600: #9ba2ab;
+  --color-neutral-700: #b3b9c1;
+  --color-neutral-800: #cfd3d8;
+  --color-neutral-900: #e8eaed;
 
-  --color-accent: #4cc0e8;
+  --color-accent: #4cc2e8;
   --color-accent-100: #0d3242;
   --color-accent-200: #12455a;
   --color-accent-600: #6ed0f2;
   --color-accent-700: #8fdcf7;
   --color-accent-800: #b5e8fa;
 
-  --color-accent-2: #ff6fa2;
-  --color-accent-2-100: #43132a;
-  --color-accent-2-200: #5c1938;
-  --color-accent-2-600: #ff8fb8;
-  --color-accent-2-700: #ffa9c8;
-  --color-accent-2-800: #ffc7dc;
+  --color-accent-2: #ff8a80;
+  --color-warn: #f0b45a;
+  --color-warn-bg: #3a2d12;
+  --color-accent-2-100: #3d1a17;
+  --color-accent-2-200: #55241f;
+  --color-accent-2-600: #ff9d95;
+  --color-accent-2-700: #ffb3ad;
+  --color-accent-2-800: #ffc9c4;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 3px 12px rgba(0, 0, 0, 0.55);
@@ -147,7 +152,7 @@ h6 {
   font-family: var(--font-heading);
   font-weight: var(--font-heading-weight);
   line-height: 1.12;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   margin: 0 0 var(--space-2);
 }
 h1 {
@@ -416,8 +421,9 @@ textarea.input {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  border: 1px solid var(--color-divider);
 }
 .card-kicker {
   font-size: 12px;
@@ -573,10 +579,9 @@ label.file-drop {
 .nav a {
   color: inherit;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;
 }
-.nav a:hover,
-.nav a[aria-current="page"] {
+.nav a:hover {
   color: var(--color-accent);
 }
 
@@ -703,37 +708,408 @@ label.file-drop {
   transform: scaleX(-1);
 }
 
-/* "This week at a glance": seven columns on wide screens, one card per day
-   on phones. Overflow chips are hidden with CSS (not sliced in JS) so the
-   phone layout can simply show them all. */
-.week-grid {
+/* Surfaces: a hairline-bordered panel on the page background. */
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  min-width: 0;
+}
+.panel-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: 8px;
+}
+.panel-title h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.panel-title > span {
+  font-size: 13px;
+  color: var(--color-neutral-700);
+}
+/* Figures, times and meta lines. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "This week": a time grid on wide screens, a day list on phones. */
+.wk {
+  --hour: 44px;
+  border-top: 1px solid var(--color-divider);
+}
+.wk-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 16px 20px 12px;
+}
+.wk-title h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.wk-title > span {
+  font-size: 13px;
+  color: var(--color-neutral-700);
+}
+.wk-row {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: 56px repeat(7, minmax(0, 1fr));
+}
+.wk-body {
+  border-top: 1px solid var(--color-divider);
+}
+.wk-cell {
+  padding: 10px;
+  border-inline-start: 1px solid var(--color-divider);
+  min-height: 62px;
+}
+.wk-dayname {
+  font-size: 13px;
+  color: var(--color-neutral-700);
+}
+.wk-dayname b {
+  color: var(--color-text);
+  font-weight: 500;
+}
+.wk-cell[data-today] .wk-dayname b {
+  color: var(--color-accent);
+}
+.wk-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.wk-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--color-warn);
+  text-decoration: none;
+  min-width: 0;
+}
+.wk-line[data-kind="lecture"] {
+  color: var(--color-neutral-700);
+}
+.wk-line:hover {
+  text-decoration: underline;
+}
+.wk-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 4px;
+}
+.wk-hours {
+  padding-inline-start: 12px;
+}
+.wk-hours > div {
+  height: var(--hour);
+  padding-top: 2px;
+  font-size: 12px;
+  color: var(--color-neutral-600);
+}
+.wk-col {
+  position: relative;
+  border-inline-start: 1px solid var(--color-divider);
+  background-image: repeating-linear-gradient(to bottom, var(--color-divider) 0 1px, transparent 1px var(--hour));
+}
+.wk-cell[data-today],
+.wk-col[data-today] {
+  background-color: var(--color-neutral-100);
+}
+.wk-block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  overflow: hidden;
+  background: var(--color-neutral-100);
+  border: 1px solid var(--color-divider);
+  border-inline-start: 4px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.wk-block:hover {
+  background: var(--color-neutral-200);
+}
+.wk-time {
+  font-size: 12px;
+  color: var(--color-neutral-700);
+  white-space: nowrap;
+}
+.wk-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.wk-list {
+  display: none;
+  padding: 0 20px 8px;
+}
+.wk-list-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-divider);
+}
+.wk-list-item {
+  display: flex;
   gap: 8px;
+  align-items: baseline;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
 }
-/* !important: the chips set display inline, which would otherwise win. */
-.week-day[data-collapsed="true"] .week-chip-extra {
-  display: none !important;
+.wk-list-item .num {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-neutral-700);
 }
-@media (max-width: 720px) {
-  .week-grid {
+@media (max-width: 760px) {
+  .wk {
+    display: none;
+  }
+  .wk-list {
+    display: block;
+  }
+}
+
+/* "This week" page shell: title and week switcher, then the grid beside a side column. */
+.week-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+.week-main {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.week-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .week-main {
     grid-template-columns: minmax(0, 1fr);
   }
-  .week-day {
-    min-height: 0 !important;
-    padding: 10px !important;
+}
+.panel-note {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--color-neutral-700);
+}
+.side-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-top: 1px solid var(--color-divider);
+}
+.side-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+.side-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-neutral-700);
+}
+/* Due date: amber when it is today, red when overdue, quiet otherwise. */
+.chip {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  background: var(--color-neutral-200);
+  color: var(--color-neutral-700);
+}
+.chip[data-status="today"] {
+  background: var(--color-warn-bg);
+  color: var(--color-warn);
+}
+.chip[data-status="overdue"] {
+  background: var(--color-accent-2-100);
+  color: var(--color-accent-2-800);
+}
+.course-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-top: 1px solid var(--color-divider);
+  text-decoration: none;
+}
+.course-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.course-squares {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+.course-squares > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+.course-squares > .course-bar {
+  width: 96px;
+  height: 12px;
+  background: var(--color-neutral-200);
+  overflow: hidden;
+}
+.course-bar > span {
+  display: block;
+  height: 100%;
+}
+.course-count {
+  flex: none;
+  min-width: 64px;
+  font-size: 12px;
+  color: var(--color-neutral-700);
+  text-align: end;
+}
+@media (max-width: 520px) {
+  .course-row {
+    flex-wrap: wrap;
   }
-  .week-day-head {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
+  .course-name {
+    flex-basis: 100%;
   }
-  .week-day[data-collapsed="true"] .week-chip-extra {
-    display: flex !important;
+  .course-count {
+    margin-inline-start: auto;
   }
-  .week-more {
-    display: none !important;
-  }
+}
+
+/* Pace panel: the headline and, under it, the term as one bar with a tick per week. */
+.pace-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.pace-label {
+  font-size: 14px;
+  color: var(--color-neutral-700);
+}
+.pace-headline {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.pace-headline[data-behind] {
+  color: var(--color-text);
+}
+.pace-meta {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-neutral-700);
+  text-align: end;
+}
+.pace-bar {
+  position: relative;
+  margin-top: 36px;
+}
+.pace-marker-label {
+  position: absolute;
+  top: -28px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+[dir="rtl"] .pace-marker-label {
+  transform: translateX(50%);
+}
+.pace-track {
+  position: relative;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-200);
+  border: 1px solid var(--color-divider);
+  overflow: hidden;
+}
+.pace-done {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--color-text);
+  transition: width 0.7s var(--ease-out);
+}
+.pace-gap {
+  position: absolute;
+  inset-block: 0;
+  background: var(--color-warn-bg);
+  border-inline: 1px solid var(--color-warn);
+}
+.pace-marker {
+  position: absolute;
+  top: -6px;
+  width: 2px;
+  height: 28px;
+  background: var(--color-accent);
+  transform: translateX(-1px);
+}
+[dir="rtl"] .pace-marker {
+  transform: translateX(1px);
+}
+.pace-weeks {
+  display: flex;
+  margin-top: 8px;
+  border-top: 1px solid var(--color-divider);
+}
+.pace-weeks > span {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0 0;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--color-divider);
+  font-size: 12px;
+  color: var(--color-neutral-600);
+}
+.pace-weeks > span[data-now] {
+  color: var(--color-accent);
+  font-weight: 500;
+  background: var(--color-neutral-100);
+}
+.pace-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-neutral-600);
 }
 
 /* Keep the header inside a phone-width viewport: the theme button drops its
@@ -744,49 +1120,50 @@ label.file-drop {
   }
 }
 
-/* Week switcher on the "This week" page: one pill, ← [week] →, styled like
-   .btn-secondary. Flex order follows the page direction, so in Hebrew the
-   back arrow sits on the right and .nav-arrow mirrors it to point outward. */
+/* Week switcher on the "This week" page: ← [week] →, three separate 44px
+   buttons. Flex order follows the page direction, so in Hebrew the back
+   arrow sits on the right and .nav-arrow mirrors it to point outward. */
 .week-nav {
   display: inline-flex;
-  align-items: stretch;
-  margin-bottom: 14px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  font-family: var(--font-heading);
-  font-weight: var(--font-heading-weight);
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
   line-height: 1.2;
 }
 .week-nav > * {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
   color: var(--color-text);
   text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 .week-nav-step {
-  padding-inline: 14px;
-  font-size: 15px;
-}
-.week-nav-label {
-  min-width: 9.5em;
-  border-inline: 1px solid var(--color-divider);
+  padding-inline: 0;
+  font-size: 16px;
 }
 a.week-nav-label {
+  border-color: var(--color-accent);
   color: var(--color-accent);
+  font-weight: 500;
+}
+.week-nav-label:not(a) {
+  color: var(--color-neutral-800);
 }
 .week-nav a:hover {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: var(--color-neutral-200);
 }
 .week-nav a:active {
-  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+  background: var(--color-neutral-300);
 }
 .week-nav a:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 /* — phones and touch — */

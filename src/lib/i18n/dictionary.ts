@@ -217,6 +217,8 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
 
     // This week
     weekOf: (s) => `Week of ${s}`,
+    weekOfTerm: (w, total) => `Week ${w} of ${total}`,
+    coursesHeading: "Courses",
     dueThisWeek: "Due this week",
     lecturesThisWeek: "Lectures this week",
     overdueCount: (n) => `${n} ${n === 1 ? "thing is" : "things are"} overdue`,
@@ -531,6 +533,8 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     doneOn: (d) => `הושלם · ${d}`,
 
     weekOf: (s) => `שבוע ${s}`,
+    weekOfTerm: (w, total) => `שבוע ${w} מתוך ${total}`,
+    coursesHeading: "קורסים",
     dueThisWeek: "להגשה השבוע",
     lecturesThisWeek: "הרצאות השבוע",
     overdueCount: (n) => (n === 1 ? "משימה אחת באיחור" : `${n} משימות באיחור`),

@@ -103,3 +103,39 @@ export function termWeek(start: Date, end: Date, now: Date): { week: number; tot
   const week = Math.min(total, Math.max(1, Math.floor(days(start, now) / 7) + 1));
   return { week, total };
 }
+
+export type TimedBlock = { item: WeekCalendarItem; startMin: number; endMin: number; col: number; cols: number };
+
+/**
+ * Lays a day's timed items out for the week grid. Items that overlap in time
+ * share the width, side by side; the rest take the full width. Untimed items
+ * are left out (they go in the day's header).
+ */
+export function layoutTimed(items: WeekCalendarItem[]): TimedBlock[] {
+  const blocks = items
+    .filter((i) => i.time)
+    .map((item) => {
+      const startMin = timeToMinutes(item.time as string);
+      const endMin = item.endTime ? Math.max(timeToMinutes(item.endTime), startMin + 1) : startMin + 60;
+      return { item, startMin, endMin, col: 0, cols: 1 };
+    })
+    .sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+
+  // A cluster is a run of items chained by overlap; each gets the cluster's column count.
+  let cluster: TimedBlock[] = [];
+  let clusterEnd = -1;
+  const close = () => {
+    const cols = cluster.reduce((m, b) => Math.max(m, b.col + 1), 1);
+    for (const b of cluster) b.cols = cols;
+    cluster = [];
+  };
+  for (const b of blocks) {
+    if (cluster.length && b.startMin >= clusterEnd) close();
+    const taken = new Set(cluster.filter((o) => o.endMin > b.startMin).map((o) => o.col));
+    while (taken.has(b.col)) b.col++;
+    cluster.push(b);
+    clusterEnd = Math.max(clusterEnd, b.endMin);
+  }
+  close();
+  return blocks;
+}

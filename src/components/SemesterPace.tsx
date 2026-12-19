@@ -1,5 +1,7 @@
 import { semesterPace, semesterProgress, type CourseWithChildren } from "@/lib/progress";
 import { t } from "@/lib/i18n/t";
+import { formatDate } from "@/lib/format";
+import { termWeek } from "@/lib/weekCalendar";
 import type { Lang } from "@/lib/i18n/dictionary";
 
 /**
@@ -34,50 +36,50 @@ export function SemesterPace({
       ? t(lang, "aheadBy", pace.ahead)
       : t(lang, "onTrack");
 
+  const { week, total } = termWeek(semester.startDate, semester.endDate, now);
+  const donePct = (pace.doneItems / pace.totalItems) * 100;
+  const duePct = (pace.due / pace.totalItems) * 100;
+
   return (
-    <div style={{ marginBottom: 34, maxWidth: 560 }}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 14, marginBottom: 9 }}>
-        <span
-          style={{
-            fontSize: 12,
-            color: "var(--color-accent)",
-          }}
-        >
-          {t(lang, "pace")}
-        </span>
-        <span style={{ fontSize: "11.5px", color: "var(--color-neutral-500)", fontFeatureSettings: "'tnum' 1" }}>
+    <section className="panel" aria-label={t(lang, "pace")}>
+      <div className="pace-top">
+        <div>
+          <div className="pace-label">{t(lang, "pace")}</div>
+          <div className="pace-headline" data-behind={behind || undefined}>
+            {paceNote}
+          </div>
+        </div>
+        <div className="num pace-meta">
+          {t(lang, "lectureCount", sp.watched, sp.totalLectures)} · {t(lang, "homeworkCount", sp.doneHw, sp.totalHw)}
+          <br />
           {t(lang, "semesterElapsed", Math.round(elapsed * 100))}
-        </span>
+        </div>
       </div>
-      <div style={{ position: "relative", height: 10, borderRadius: 99, background: "var(--color-neutral-300)", overflow: "visible" }}>
-        <div
-          style={{
-            width: `${(pace.doneItems / pace.totalItems) * 100}%`,
-            height: "100%",
-            background: behind ? "var(--color-accent-2)" : "var(--color-accent)",
-            borderRadius: 99,
-            transition: "width .7s cubic-bezier(.2,.8,.3,1), background .3s ease",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            top: -5,
-            bottom: -5,
-            insetInlineStart: `${(pace.due / pace.totalItems) * 100}%`,
-            width: 2,
-            background: "var(--color-text)",
-          }}
-        />
+      {/* The bar repeats the headline in a picture: black is done, the amber
+          stretch is the gap to the marker, the marker is where you should be. */}
+      <div className="pace-bar" aria-hidden="true">
+        <div className="num pace-marker-label" style={{ insetInlineStart: `${duePct}%` }}>
+          {t(lang, "expectedBy", pace.due)}
+        </div>
+        <div className="pace-track">
+          <div className="pace-done" style={{ width: `${donePct}%` }} />
+          {behind && <div className="pace-gap" style={{ insetInlineStart: `${donePct}%`, width: `${duePct - donePct}%` }} />}
+        </div>
+        <div className="pace-marker" style={{ insetInlineStart: `${duePct}%` }} />
+        {total <= 26 && (
+          <div className="pace-weeks num">
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} data-now={i + 1 === week || undefined}>
+                {i + 1}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="num pace-dates">
+          <span>{formatDate(semester.startDate, lang)}</span>
+          <span>{formatDate(semester.endDate, lang)}</span>
+        </div>
       </div>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 14, marginTop: 9 }}>
-        <span style={{ fontSize: 13, color: behind ? "var(--color-accent-2)" : "var(--color-neutral-700)" }}>
-          {paceNote}
-        </span>
-        <span style={{ fontSize: "11.5px", color: "var(--color-neutral-500)", fontFeatureSettings: "'tnum' 1" }}>
-          {t(lang, "lectureCount", sp.watched, sp.totalLectures)} · {t(lang, "homeworkCount", sp.doneHw, sp.totalHw)} · {t(lang, "expectedBy", pace.due)}
-        </span>
-      </div>
-    </div>
+    </section>
   );
 }
