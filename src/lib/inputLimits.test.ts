@@ -43,3 +43,21 @@ describe("isValidEmail", () => {
     expect(isValidEmail("a@b.c\u2028x")).toBe(false);
   });
 });
+
+describe("assertReasonableDate", () => {
+  it("accepts ordinary dates and rejects years outside 2000-2100", async () => {
+    const { assertReasonableDate } = await import("./inputLimits");
+    expect(() => assertReasonableDate(new Date("2026-03-01"), "Date")).not.toThrow();
+    expect(() => assertReasonableDate(new Date("1970-01-01"), "Date")).toThrow("Date");
+    expect(() => assertReasonableDate(new Date("+275760-09-13"), "Date")).toThrow("Date");
+  });
+});
+
+describe("parseColor length", () => {
+  it("only accepts 3, 4, 6 or 8 hex digits", () => {
+    expect(parseColor("#abc")).toBe("#abc");
+    expect(parseColor("#aabbcc")).toBe("#aabbcc");
+    expect(() => parseColor("#abcde")).toThrow("Invalid color");
+    expect(() => parseColor("#abcdeff")).toThrow("Invalid color");
+  });
+});

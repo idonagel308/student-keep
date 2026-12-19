@@ -17,7 +17,14 @@ import {
 } from "@/lib/google/calendar";
 import { deleteTask } from "@/lib/google/tasks";
 import { collectFileUrls, deleteFiles } from "@/lib/cleanup";
-import { MAX_NAME_LENGTH, checkLength, parseColor, parseCreditValue } from "@/lib/inputLimits";
+import {
+  MAX_COURSES_PER_USER,
+  MAX_NAME_LENGTH,
+  assertReasonableDate,
+  checkLength,
+  parseColor,
+  parseCreditValue,
+} from "@/lib/inputLimits";
 import type { ActionState } from "@/components/ActionForm";
 
 // A real course won't have more lectures than this; the cap exists so a
@@ -40,7 +47,7 @@ function parseExamDate(raw: string): Date | null {
   if (Number.isNaN(d.getTime())) {
     throw new Error("Exam date is not valid.");
   }
-  return d;
+  return assertReasonableDate(d, "Exam date");
 }
 
 type GoogleUser = {
@@ -108,6 +115,9 @@ export async function createCourse(
 
   const user = await requireUser();
   const semester = await assertOwnsSemester(semesterId);
+  if ((await prisma.course.count({ where: { semester: { userId: user.id } } })) >= MAX_COURSES_PER_USER) {
+    return { error: `You can have at most ${MAX_COURSES_PER_USER} courses.` };
+  }
 
   await prisma.course.create({
     data: {

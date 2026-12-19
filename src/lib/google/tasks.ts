@@ -58,14 +58,14 @@ export async function updateTask(
   taskId: string,
   input: HomeworkTaskInput
 ): Promise<string> {
-  const res = await callTasks(accessToken, "PATCH", `/${taskId}`, buildTaskBody(input));
+  const res = await callTasks(accessToken, "PATCH", `/${encodeURIComponent(taskId)}`, buildTaskBody(input));
   if (res.ok) return taskId;
   if (res.status === 404 || res.status === 410) return createTask(accessToken, input);
   throw new Error(`Google Tasks update failed (${res.status}): ${await res.text()}`);
 }
 
 export async function deleteTask(accessToken: string, taskId: string): Promise<void> {
-  const res = await callTasks(accessToken, "DELETE", `/${taskId}`);
+  const res = await callTasks(accessToken, "DELETE", `/${encodeURIComponent(taskId)}`);
   if (!res.ok && res.status !== 404) {
     throw new Error(`Google Tasks delete failed (${res.status}): ${await res.text()}`);
   }

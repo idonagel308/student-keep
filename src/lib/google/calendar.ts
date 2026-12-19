@@ -145,7 +145,7 @@ async function updateOrRecreateEvent(
   patchBody: unknown,
   createBody: unknown
 ): Promise<string> {
-  const res = await callCalendar(accessToken, "PATCH", `/${eventId}`, patchBody);
+  const res = await callCalendar(accessToken, "PATCH", `/${encodeURIComponent(eventId)}`, patchBody);
   if (res.ok) return eventId;
   if (res.status === 404 || res.status === 410) return createEvent(accessToken, createBody);
   throw new Error(`Google Calendar update failed (${res.status}): ${await res.text()}`);
@@ -181,7 +181,7 @@ export async function updateExamEvent(
 }
 
 export async function deleteCalendarEvent(accessToken: string, eventId: string): Promise<void> {
-  const res = await callCalendar(accessToken, "DELETE", `/${eventId}`);
+  const res = await callCalendar(accessToken, "DELETE", `/${encodeURIComponent(eventId)}`);
   // 404/410 means it's already gone (e.g. deleted by hand in Google
   // Calendar) - that's the desired end state, not a failure.
   if (!res.ok && res.status !== 404 && res.status !== 410) {

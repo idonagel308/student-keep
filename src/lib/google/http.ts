@@ -32,13 +32,16 @@ function delayFor(attempt: number, res: Response): number {
   return backoff + Math.random() * 250;
 }
 
+const ATTEMPT_TIMEOUT_MS = 10_000;
+
 export async function fetchWithRetry(
   url: string,
   init: RequestInit,
   { maxAttempts = MAX_ATTEMPTS, sleep = realSleep }: Options = {}
 ): Promise<Response> {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, init);
+    // A hung connection must not hold the request open until the platform kills it.
+    const res = await fetch(url, { signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS), ...init });
     if (attempt >= maxAttempts - 1 || !(await isRetryable(res))) return res;
     await sleep(delayFor(attempt, res));
   }

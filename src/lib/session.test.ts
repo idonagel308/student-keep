@@ -30,3 +30,16 @@ describe("SESSION_SECRET", () => {
     await expect(encrypt(user, soon)).rejects.toThrow("too short");
   });
 });
+
+describe("session claims", () => {
+  it("rejects a validly signed token that lacks the issuer and audience", async () => {
+    const { SignJWT } = await import("jose");
+    const secret = TEST_SECRET;
+    vi.stubEnv("SESSION_SECRET", secret);
+    const bare = await new SignJWT({ userId: "u1", tokenVersion: 0 })
+      .setProtectedHeader({ alg: "HS256" })
+      .setExpirationTime(soon)
+      .sign(new TextEncoder().encode(secret));
+    expect(await decrypt(bare)).toBeNull();
+  });
+});

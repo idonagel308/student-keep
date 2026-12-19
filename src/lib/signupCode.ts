@@ -54,17 +54,21 @@ export async function redeemSignupCode<T>(
     return { ok: false };
   }
 
+  // Take an attempt slot atomically *before* comparing, so a parallel burst
+  // can't all pass the stale attempts check above and get more than
+  // MAX_CODE_ATTEMPTS guesses. A correct guess spends a slot too, which is
+  // harmless: it burns the code right after.
+  const slot = await prisma.signupRequest.updateMany({
+    where: { id: req.id, attempts: { lt: MAX_CODE_ATTEMPTS } },
+    data: { attempts: { increment: 1 } },
+  });
+  if (slot.count !== 1) return { ok: false };
+
   if (!hashesMatch(hashCode(code), req.codeHash)) {
-    const after = await prisma.signupRequest.update({
-      where: { id: req.id },
-      data: { attempts: { increment: 1 } },
+    await prisma.signupRequest.updateMany({
+      where: { id: req.id, attempts: { gte: MAX_CODE_ATTEMPTS } },
+      data: { codeHash: null, expiresAt: null },
     });
-    if (after.attempts >= MAX_CODE_ATTEMPTS) {
-      await prisma.signupRequest.update({
-        where: { id: req.id },
-        data: { codeHash: null, expiresAt: null },
-      });
-    }
     return { ok: false };
   }
 

@@ -54,7 +54,13 @@ function r2Config(): R2Config | null {
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
   const bucket = process.env.R2_BUCKET_NAME;
-  if (!accountId || !accessKeyId || !secretAccessKey || !bucket) return null;
+  const vars = { R2_ACCOUNT_ID: accountId, R2_ACCESS_KEY_ID: accessKeyId, R2_SECRET_ACCESS_KEY: secretAccessKey, R2_BUCKET_NAME: bucket };
+  if (!accountId || !accessKeyId || !secretAccessKey || !bucket) {
+    // All four or none: a partial config would silently send files to the wrong backend.
+    const missing = Object.entries(vars).filter(([, v]) => !v).map(([k]) => k);
+    if (missing.length < 4) throw new Error(`Incomplete R2 config: ${missing.join(", ")} not set.`);
+    return null;
+  }
   return { accountId, accessKeyId, secretAccessKey, bucket };
 }
 

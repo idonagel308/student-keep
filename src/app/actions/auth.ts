@@ -200,7 +200,12 @@ export async function deleteAccount() {
   }
 
   const fileUrls = await collectFileUrls({ userId: user.id });
-  await prisma.user.delete({ where: { id: user.id } });
+  // Also drop the signup request, otherwise its 'used' row blocks this email
+  // from ever requesting access again.
+  await prisma.$transaction([
+    prisma.user.delete({ where: { id: user.id } }),
+    prisma.signupRequest.deleteMany({ where: { email: user.email } }),
+  ]);
   await deleteFiles(fileUrls);
 
   await deleteSession();

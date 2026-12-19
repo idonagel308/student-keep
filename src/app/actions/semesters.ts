@@ -7,7 +7,7 @@ import { assertOwnsSemester, requireUser } from "@/lib/dal";
 import { getValidAccessToken } from "@/lib/google/auth";
 import { collectFileUrls, deleteFiles, deleteGoogleItems } from "@/lib/cleanup";
 import { parseSemesterDates } from "@/lib/semesterDates";
-import { MAX_NAME_LENGTH } from "@/lib/inputLimits";
+import { MAX_NAME_LENGTH, MAX_SEMESTERS_PER_USER } from "@/lib/inputLimits";
 import type { ActionState } from "@/components/ActionForm";
 
 export async function createSemester(
@@ -31,6 +31,10 @@ export async function createSemester(
     ({ startDate, endDate } = parseSemesterDates(startDateRaw, endDateRaw));
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Invalid date." };
+  }
+
+  if ((await prisma.semester.count({ where: { userId: user.id } })) >= MAX_SEMESTERS_PER_USER) {
+    return { error: `You can have at most ${MAX_SEMESTERS_PER_USER} semesters.` };
   }
 
   await prisma.semester.create({

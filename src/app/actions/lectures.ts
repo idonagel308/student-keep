@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { uploadPdf, deleteBlob } from "@/lib/blob";
-import { MAX_NAME_LENGTH, checkLength } from "@/lib/inputLimits";
+import { MAX_NAME_LENGTH, assertReasonableDate, checkLength } from "@/lib/inputLimits";
 import { assertOwnsLecture, assertOwnsCourse, requireUser } from "@/lib/dal";
 import { getValidAccessToken } from "@/lib/google/auth";
 import { recordLectureSync, clearLectureSync } from "@/lib/google/syncState";
@@ -16,7 +16,7 @@ function parseDate(raw: string): Date | null {
   if (!raw) return null;
   const d = new Date(`${raw}T12:00:00`);
   if (Number.isNaN(d.getTime())) throw new Error("Invalid date.");
-  return d;
+  return assertReasonableDate(d, "Date");
 }
 
 export async function toggleLecture(formData: FormData) {
@@ -113,6 +113,7 @@ export async function scheduleLecturesWeekly(formData: FormData) {
 
   const start = new Date(`${startDateRaw}T12:00:00`);
   if (Number.isNaN(start.getTime())) throw new Error("Invalid date.");
+  assertReasonableDate(start, "Start date");
 
   const user = await requireUser();
   const course = await assertOwnsCourse(courseId);

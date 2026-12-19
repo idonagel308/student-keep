@@ -80,13 +80,13 @@ describe("getActiveStorageProvider", () => {
     expect(getActiveStorageProvider()).toBe("vercel-blob");
   });
 
-  it("stays on vercel-blob if any single R2 var is missing", () => {
+  it("refuses a partial R2 config instead of silently using vercel-blob", () => {
     clearR2Env();
     process.env.R2_ACCOUNT_ID = "acct";
     process.env.R2_ACCESS_KEY_ID = "key";
     process.env.R2_SECRET_ACCESS_KEY = "secret";
     // R2_BUCKET_NAME intentionally left unset
-    expect(getActiveStorageProvider()).toBe("vercel-blob");
+    expect(() => getActiveStorageProvider()).toThrow(/R2_BUCKET_NAME/);
   });
 
   it("switches to r2 once all four vars are present", () => {

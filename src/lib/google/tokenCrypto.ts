@@ -24,10 +24,10 @@ export function isEncrypted(stored: string): boolean {
   return stored.startsWith(PREFIX);
 }
 
-/** AES-256-GCM. Returns the input unchanged when no key is configured. */
+/** AES-256-GCM. Throws without a key: a token is never stored as plain text. */
 export function encryptToken(plain: string): string {
   const key = getKey();
-  if (!key) return plain;
+  if (!key) throw new Error("GOOGLE_TOKEN_ENCRYPTION_KEY is not set; refusing to store a Google token unencrypted.");
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   const ciphertext = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);

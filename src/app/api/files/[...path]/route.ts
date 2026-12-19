@@ -33,7 +33,7 @@ export async function GET(
       "Content-Disposition": `inline; filename="${encodeURIComponent(
         pathname.split("/").pop() ?? "file.pdf"
       )}"`,
-      "Cache-Control": "private, max-age=3600",
+      "Cache-Control": "private, no-cache",
     },
   });
 }

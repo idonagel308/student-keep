@@ -199,6 +199,7 @@ model RateLimit {
   windowAt  DateTime @map("window_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([windowAt])
   @@map("rate_limits")
 }
 

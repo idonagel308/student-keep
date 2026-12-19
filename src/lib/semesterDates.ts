@@ -1,9 +1,11 @@
+import { assertReasonableDate } from "@/lib/inputLimits";
+
 function parseDate(raw: string, label: string): Date {
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) {
     throw new Error(`${label} is not a valid date.`);
   }
-  return d;
+  return assertReasonableDate(d, label);
 }
 
 /** Parses and validates both dates together so the range check (not just

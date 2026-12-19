@@ -30,9 +30,9 @@ describe("tokenCrypto", () => {
     expect(decryptToken("1//plain")).toBe("1//plain");
   });
 
-  it("returns plain text when no key is configured", () => {
+  it("refuses to store a token as plain text when no key is configured", () => {
     delete process.env.GOOGLE_TOKEN_ENCRYPTION_KEY;
-    expect(encryptToken("abc")).toBe("abc");
+    expect(() => encryptToken("abc")).toThrow(/GOOGLE_TOKEN_ENCRYPTION_KEY/);
   });
 
   it("refuses to decrypt without the key", () => {
