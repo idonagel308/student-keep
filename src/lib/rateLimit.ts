@@ -15,7 +15,8 @@ class RateLimitError extends Error {}
  */
 export function limiterErrorMessage(err: unknown) {
   if (err instanceof RateLimitError) return err.message;
-  console.error("[rateLimit] limiter failed");
+  // Server log only; the caller gets the fixed message below.
+  console.error("[rateLimit] limiter failed:", err);
   return "Please try again later.";
 }
 

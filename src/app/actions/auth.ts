@@ -120,19 +120,20 @@ export async function login(
   const email = normalizeEmail(formData.get("email"));
   const password = String(formData.get("password") ?? "");
 
-  // Two limits. The strict one is keyed by IP + email, so a stranger failing
-  // against someone's address only locks out their own IP rather than the
-  // real owner. The looser per-email one still stops guessing spread over
-  // many IPs.
   // No account can have an email or password this long (signup rejects both),
   // so skip the database and bcrypt entirely.
   if (!isValidEmail(email) || Buffer.byteLength(password) > MAX_PASSWORD_BYTES) {
     return { error: "Incorrect email or password." };
   }
+  // Two limits. The strict one is keyed by IP + email, so a stranger failing
+  // against someone's address only locks out their own IP rather than the
+  // real owner. The looser per-email one still stops guessing spread over
+  // many IPs.
   const ip = await getClientIp();
   const rateLimitKey = `login:${ip}:${email}`;
   const accountKey = `login-account:${email}`;
   try {
+    // Plus a per-IP cap across all emails (see LOGIN_IP_MAX_ATTEMPTS).
     await checkRateLimit(`login-ip:${ip}`, LOGIN_IP_MAX_ATTEMPTS);
     await checkRateLimit(rateLimitKey);
     await checkRateLimit(accountKey, LOGIN_ACCOUNT_MAX_ATTEMPTS);

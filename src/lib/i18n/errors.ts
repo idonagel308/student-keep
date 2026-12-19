@@ -54,6 +54,9 @@ const FIELDS: Record<string, string> = {
   "Degree name": "שם התואר",
   "Start date": "תאריך ההתחלה",
   "End date": "תאריך הסיום",
+  "Exam date": "תאריך הבחינה",
+  "Due date": "תאריך ההגשה",
+  Date: "התאריך",
   Credits: "נקודות הזכות",
   "Credits required": "נקודות הזכות הנדרשות",
 };
@@ -66,6 +69,9 @@ const PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/Total lectures must be between 0 and (\d+)\./g, (n) => `מספר ההרצאות חייב להיות בין 0 ל-${n}.`],
   [/^(.+) must be (\d+) characters or fewer\.$/g, (f, n) => `${field(f)}: עד ${n} תווים.`],
   [/^(.+) is not a valid date\.$/g, (f) => `${field(f)} אינו תאריך תקין.`],
+  [/^(.+) must be between 2000 and 2100\.$/g, (f) => `${field(f)} חייב להיות בין 2000 ל-2100.`],
+  [/^You can have at most (\d+) semesters\.$/g, (n) => `אפשר עד ${n} סמסטרים.`],
+  [/^You can have at most (\d+) courses\.$/g, (n) => `אפשר עד ${n} קורסים.`],
   [/^(.+) must be a number between 0 and (\d+)\.$/g, (f, n) => `${field(f)}: מספר בין 0 ל-${n}.`],
   // Google sync summary and errors
   [/Lectures: /g, () => "הרצאות: "],
