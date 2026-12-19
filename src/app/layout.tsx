@@ -98,9 +98,12 @@ export default async function RootLayout({
             padding: "0 22px 28px",
             fontSize: 12.5,
             color: "var(--color-neutral-600)",
+            display: "flex",
+            gap: 16,
           }}
         >
           <Link href="/privacy">{t(lang, "privacyLink")}</Link>
+          <Link href="/terms">{t(lang, "termsLink")}</Link>
         </footer>
         {user && !user.hasCompletedOnboarding && <Onboarding lang={lang} />}
       </body>
