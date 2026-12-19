@@ -32,14 +32,15 @@ function PasswordToggle({
       aria-label={shown ? t(lang, "hidePassword") : t(lang, "showPassword")}
       style={{
         position: "absolute",
-        insetInlineEnd: 4,
+        insetInlineEnd: 0,
         top: "50%",
         transform: "translateY(-50%)",
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        width: 28,
-        height: 28,
+        // 44px: the smallest comfortable touch target.
+        width: 44,
+        height: 44,
         padding: 0,
         border: 0,
         background: "transparent",
@@ -122,7 +123,7 @@ export function AuthForm({ mode, action, lang }: Props) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
-            style={{ paddingInlineEnd: 36 }}
+            style={{ paddingInlineEnd: 44 }}
           />
           <PasswordToggle shown={showPassword} onClick={() => setShowPassword((v) => !v)} lang={lang} />
         </div>
@@ -148,7 +149,7 @@ export function AuthForm({ mode, action, lang }: Props) {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className={inputClass}
-              style={{ paddingInlineEnd: 36 }}
+              style={{ paddingInlineEnd: 44 }}
             />
             <PasswordToggle shown={showConfirm} onClick={() => setShowConfirm((v) => !v)} lang={lang} />
           </div>
