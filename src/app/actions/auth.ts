@@ -8,7 +8,8 @@ import { prisma } from "@/lib/prisma";
 import { createSession, deleteSession } from "@/lib/session";
 import { getValidAccessToken, revokeGoogleToken } from "@/lib/google/auth";
 import { collectFileUrls, deleteFiles, deleteGoogleItems } from "@/lib/cleanup";
-import { checkRateLimit, recordAttempt, getClientIp } from "@/lib/rateLimit";
+import { checkRateLimit, recordAttempt, getClientIp, limiterErrorMessage } from "@/lib/rateLimit";
+import { isValidEmail, MAX_NAME_LENGTH } from "@/lib/inputLimits";
 import { getCurrentUser, requireUser } from "@/lib/dal";
 import { redeemSignupCode } from "@/lib/signupCode";
 
@@ -18,6 +19,11 @@ const MIN_PASSWORD_LENGTH = 8;
 // bcrypt only reads the first 72 bytes; rejecting longer input is clearer
 // than silently ignoring the tail.
 const MAX_PASSWORD_BYTES = 72;
+
+// Per-IP cap across all emails, so one address can't spray many accounts or
+// burn unlimited bcrypt work. Generous enough for a shared school network.
+const LOGIN_IP_MAX_ATTEMPTS = 30;
+const MAX_INVITE_CODE_LENGTH = 32;
 
 // Per-account cap across all IPs, high enough that a stranger cannot lock
 // the owner out with a handful of guesses but low enough to stop a
@@ -51,8 +57,14 @@ export async function signup(
   const code = String(formData.get("inviteCode") ?? "");
 
   // Checked before the code is touched, so a typo here never burns it.
-  if (!email || !email.includes("@") || email.length > 254) {
+  if (!isValidEmail(email)) {
     return { error: "Enter a valid email address." };
+  }
+  if (name && name.length > MAX_NAME_LENGTH) {
+    return { error: `Name must be ${MAX_NAME_LENGTH} characters or fewer.` };
+  }
+  if (code.length > MAX_INVITE_CODE_LENGTH) {
+    return { error: "That code is not valid for this email, or it has expired." };
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
     return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` };
@@ -67,7 +79,7 @@ export async function signup(
   try {
     await checkRateLimit(rateLimitKey);
   } catch (err) {
-    return { error: err instanceof Error ? err.message : "Please try again later." };
+    return { error: limiterErrorMessage(err) };
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
@@ -108,6 +120,11 @@ export async function login(
   const email = normalizeEmail(formData.get("email"));
   const password = String(formData.get("password") ?? "");
 
+  // No account can have an email or password this long (signup rejects both),
+  // so skip the database and bcrypt entirely.
+  if (!isValidEmail(email) || Buffer.byteLength(password) > MAX_PASSWORD_BYTES) {
+    return { error: "Incorrect email or password." };
+  }
   // Two limits. The strict one is keyed by IP + email, so a stranger failing
   // against someone's address only locks out their own IP rather than the
   // real owner. The looser per-email one still stops guessing spread over
@@ -116,10 +133,12 @@ export async function login(
   const rateLimitKey = `login:${ip}:${email}`;
   const accountKey = `login-account:${email}`;
   try {
+    // Plus a per-IP cap across all emails (see LOGIN_IP_MAX_ATTEMPTS).
+    await checkRateLimit(`login-ip:${ip}`, LOGIN_IP_MAX_ATTEMPTS);
     await checkRateLimit(rateLimitKey);
     await checkRateLimit(accountKey, LOGIN_ACCOUNT_MAX_ATTEMPTS);
   } catch (err) {
-    return { error: err instanceof Error ? err.message : "Please try again later." };
+    return { error: limiterErrorMessage(err) };
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
@@ -182,7 +201,12 @@ export async function deleteAccount() {
   }
 
   const fileUrls = await collectFileUrls({ userId: user.id });
-  await prisma.user.delete({ where: { id: user.id } });
+  // Also drop the signup request, otherwise its 'used' row blocks this email
+  // from ever requesting access again.
+  await prisma.$transaction([
+    prisma.user.delete({ where: { id: user.id } }),
+    prisma.signupRequest.deleteMany({ where: { email: user.email } }),
+  ]);
   await deleteFiles(fileUrls);
 
   await deleteSession();

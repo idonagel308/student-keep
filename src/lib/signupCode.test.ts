@@ -13,6 +13,16 @@ const fake = vi.hoisted(() => ({
     return { ...row };
   },
   updateMany: async ({ where, data }: any) => {
+    if (where.attempts?.lt !== undefined) {
+      const open = row && row.id === where.id && row.attempts < where.attempts.lt;
+      if (open) row!.attempts += data.attempts.increment;
+      return { count: open ? 1 : 0 };
+    }
+    if (where.attempts?.gte !== undefined) {
+      const hit = row && row.id === where.id && row.attempts >= where.attempts.gte;
+      if (hit) Object.assign(row!, data);
+      return { count: hit ? 1 : 0 };
+    }
     const ok =
       row && row.status === where.status && row.codeHash === where.codeHash && row.expiresAt! > where.expiresAt.gt;
     if (ok) Object.assign(row!, data);
@@ -79,5 +89,17 @@ describe("redeemSignupCode", () => {
     const results = await Promise.all(Array.from({ length: 10 }, () => redeemSignupCode("a@x.com", CODE, create)));
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect(create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("redeemSignupCode burst", () => {
+  it("lets only MAX_CODE_ATTEMPTS wrong guesses be evaluated, even in parallel", async () => {
+    issue();
+    const results = await Promise.all(
+      Array.from({ length: 12 }, () => redeemSignupCode("a@x.com", "WRNG-CODE", create))
+    );
+    expect(results.every((r) => !r.ok)).toBe(true);
+    expect(row!.attempts).toBe(MAX_CODE_ATTEMPTS);
+    expect(row!.codeHash).toBeNull();
   });
 });

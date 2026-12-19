@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildWeekDays, groupByCalendarDay, type WeekCalendarItem } from "./weekCalendar";
+import { buildWeekDays, groupByCalendarDay, layoutTimed, termWeek, timeBounds, type WeekCalendarItem } from "./weekCalendar";
 
 function item(overrides: Partial<WeekCalendarItem>): WeekCalendarItem {
   return {
@@ -82,5 +82,60 @@ describe("groupByCalendarDay", () => {
 
   it("returns no groups for no rows", () => {
     expect(groupByCalendarDay([], () => new Date())).toEqual([]);
+  });
+});
+
+describe("timeBounds", () => {
+  it("defaults to 08:00-18:00 when nothing is timed", () => {
+    expect(timeBounds([item({})])).toEqual({ startHour: 8, endHour: 18 });
+  });
+
+  it("widens to whole hours around early and late items", () => {
+    const early = item({ time: "07:30", endTime: "09:00" });
+    const late = item({ time: "18:00", endTime: "20:15" });
+    expect(timeBounds([early, late])).toEqual({ startHour: 7, endHour: 21 });
+  });
+
+  it("gives an item with no end time one hour", () => {
+    expect(timeBounds([item({ time: "19:00" })])).toEqual({ startHour: 8, endHour: 20 });
+  });
+});
+
+describe("termWeek", () => {
+  const start = new Date(2026, 9, 24);
+  const end = new Date(2027, 1, 6);
+
+  it("numbers the week the date falls in, counting from 1", () => {
+    expect(termWeek(start, end, new Date(2026, 9, 24)).week).toBe(1);
+    expect(termWeek(start, end, new Date(2026, 11, 19)).week).toBe(9);
+  });
+
+  it("counts whole weeks in the term", () => {
+    expect(termWeek(start, end, start).total).toBe(15);
+  });
+
+  it("keeps the week inside the term", () => {
+    expect(termWeek(start, end, new Date(2026, 0, 1)).week).toBe(1);
+    expect(termWeek(start, end, new Date(2027, 5, 1)).week).toBe(15);
+  });
+});
+
+describe("layoutTimed", () => {
+  it("keeps items that do not overlap in one full-width column", () => {
+    const a = item({ id: "a", time: "09:00", endTime: "10:00" });
+    const b = item({ id: "b", time: "10:00", endTime: "11:00" });
+    const out = layoutTimed([a, b]);
+    expect(out.map((o) => [o.col, o.cols])).toEqual([[0, 1], [0, 1]]);
+  });
+
+  it("puts overlapping items side by side", () => {
+    const a = item({ id: "a", time: "09:00", endTime: "11:00" });
+    const b = item({ id: "b", time: "10:00", endTime: "12:00" });
+    const out = layoutTimed([a, b]);
+    expect(out.map((o) => [o.col, o.cols])).toEqual([[0, 2], [1, 2]]);
+  });
+
+  it("skips items with no time", () => {
+    expect(layoutTimed([item({})])).toEqual([]);
   });
 });

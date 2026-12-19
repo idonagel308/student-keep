@@ -6,7 +6,7 @@ const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 
 /** Short-lived cookie carrying the CSRF state value between /connect and /callback. */
-export const GOOGLE_OAUTH_STATE_COOKIE = "google_oauth_state";
+export const GOOGLE_OAUTH_STATE_COOKIE = "__Host-google_oauth_state";
 
 // calendar.events (not the broader "calendar" scope, which also grants
 // calendar *settings* access nothing here needs) + tasks (full read/write —
@@ -69,6 +69,7 @@ async function postToken(body: URLSearchParams): Promise<TokenResponse> {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body,
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
     // Truncated: this message ends up in server logs.
@@ -158,6 +159,7 @@ export async function revokeGoogleToken(storedRefreshToken: string): Promise<voi
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ token: decryptToken(storedRefreshToken) }),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) console.error(`[google] token revoke returned ${res.status}`);
   } catch (err) {

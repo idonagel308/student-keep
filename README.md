@@ -227,9 +227,9 @@ Setting it up (one time, in [Google Cloud Console](https://console.cloud.google.
 
 Things worth knowing:
 
-- While the consent screen is in **Testing** mode, every person who connects
-  must be added under **Test users**, or their connection silently stops
-  working after about 7 days.
+- While the consent screen is in **Testing** mode, only people added under
+  **Test users** can connect, and every connection stops working after 7
+  days. Publish the app to stop that: see `GOOGLE-PRODUCTION.md`.
 - Google limits how fast one user can send requests (its Calendar API
   reports this as a 403 "rateLimitExceeded"). Calls are paced and retried
   with growing waits, so a big semester can take several seconds to sync. If a

@@ -58,6 +58,9 @@ describe("messages from the server", () => {
     "Password must be at least 8 characters.",
     "Password must be at most 72 bytes.",
     "Total lectures must be between 0 and 200.",
+    "Due date must be between 2000 and 2100.",
+    "You can have at most 50 semesters.",
+    "You can have at most 200 courses.",
   ])("translates a filled-in message: %s", (message) => {
     expect(translateMessage(message, "he")).toMatch(/[א-ת]/);
   });

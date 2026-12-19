@@ -58,3 +58,12 @@ describe("fetchWithRetry", () => {
     expect(await res.text()).toContain("rateLimitExceeded");
   });
 });
+
+describe("fetchWithRetry timeout", () => {
+  it("gives every attempt an abort signal so a hung connection cannot hold the request", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(ok());
+    vi.stubGlobal("fetch", fetchMock);
+    await fetchWithRetry("https://x", {}, { sleep: noSleep });
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+});

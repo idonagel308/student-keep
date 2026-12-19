@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { notifyOwner } from "@/lib/notify";
-import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { checkRateLimit, getClientIp, limiterErrorMessage } from "@/lib/rateLimit";
+import { isValidEmail } from "@/lib/inputLimits";
 import { CODE_TTL_MS, generateCode, hashCode } from "@/lib/signupCode";
 import type { ActionState } from "@/components/ActionForm";
 
@@ -22,14 +23,14 @@ export async function requestAccess(
   formData: FormData
 ): Promise<ActionState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!email.includes("@") || email.length > 254) {
+  if (!isValidEmail(email)) {
     return { error: "Enter a valid email address." };
   }
 
   try {
     await checkRateLimit(`access-request:${await getClientIp()}`, 3);
   } catch (err) {
-    return { error: err instanceof Error ? err.message : "Please try again later." };
+    return { error: limiterErrorMessage(err) };
   }
 
   const done: ActionState = {

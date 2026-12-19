@@ -1,11 +1,8 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { t } from "@/lib/i18n/t";
 import type { Lang } from "@/lib/i18n/dictionary";
-import { buildWeekDays, type WeekCalendarItem } from "@/lib/weekCalendar";
+import { buildWeekDays, layoutTimed, timeBounds, type WeekCalendarItem } from "@/lib/weekCalendar";
 
 // weekStart passed in from page.tsx is always the Sunday of the current
 // week (date-fns startOfWeek(now, { weekStartsOn: 0 })) - this order must
@@ -13,7 +10,8 @@ import { buildWeekDays, type WeekCalendarItem } from "@/lib/weekCalendar";
 // conventions disagree by.
 const DAY_KEYS = ["daySun", "dayMon", "dayTue", "dayWed", "dayThu", "dayFri", "daySat"] as const;
 
-const VISIBLE_ITEMS_PER_DAY = 2;
+/** Keep in step with --hour in globals.css. */
+const HOUR_PX = 44;
 
 function sameCalendarDay(a: Date, b: Date): boolean {
   return (
@@ -23,140 +21,153 @@ function sameCalendarDay(a: Date, b: Date): boolean {
   );
 }
 
-// Each line picks its own text direction (dir="auto") so an English course
-// name inside the Hebrew UI, or the reverse, is cut off at its real end
-// rather than its start. The Link is a column flexbox that pins each
-// shrink-wrapped line to the layout's start edge, so lines still line up.
-const ellipsis = {
-  maxWidth: "100%",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-} as const;
+const pad = (n: number) => String(n).padStart(2, "0");
 
-function ItemChip({ item, extra }: { item: WeekCalendarItem; extra: boolean }) {
-  const isLecture = item.type === "lecture";
+function Dot({ color, square }: { color: string | null; square?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="wk-dot"
+      style={{ background: color ?? "var(--color-accent)", borderRadius: square ? 2 : "50%" }}
+    />
+  );
+}
+
+/** A lecture with no time, or a homework deadline: a line in the day's header (or list on phones). */
+function DayLine({ item }: { item: WeekCalendarItem }) {
   return (
     <Link
       href={item.href}
-      className={extra ? "week-chip-extra" : undefined}
-      title={[item.time, item.courseName, item.label].filter(Boolean).join(" · ")}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        fontSize: 11,
-        lineHeight: 1.3,
-        padding: "3px 6px",
-        borderRadius: "var(--radius-sm)",
-        overflow: "hidden",
-        background: isLecture ? "var(--color-accent-100)" : "var(--color-accent-2-100)",
-        color: isLecture ? "var(--color-accent-800)" : "var(--color-accent-2-800)",
-        // The stripe is the course's color, so chips from the same course
-        // read as a group at a glance.
-        borderInlineStart: `3px solid ${item.color ?? "var(--color-accent)"}`,
-      }}
+      className="wk-line"
+      data-kind={item.type}
+      title={[item.courseName, item.label].filter(Boolean).join(" · ")}
     >
-      <span dir="auto" style={{ ...ellipsis, fontWeight: 600 }}>
-        {item.time && (
-          <>
-            <span dir="ltr">{item.time}</span>{" "}
-          </>
-        )}
-        <bdi>{item.courseName}</bdi>
-      </span>
-      <span dir="auto" style={{ ...ellipsis, opacity: 0.85 }}>
-        {item.label}
+      <Dot color={item.color} square={item.type === "lecture"} />
+      <span dir="auto" className="clamp-3">
+        <bdi>{item.type === "lecture" ? item.courseName : item.label}</bdi>
       </span>
     </Link>
   );
 }
 
+/**
+ * The week as a time grid: lectures sit at their hours, deadlines and
+ * untimed lectures sit in the day's header. Phones get a plain list of the
+ * days that have something in them.
+ */
 export function WeekCalendar({
   weekStart,
   items,
   lang,
   title,
+  summary,
 }: {
   weekStart: Date;
   items: WeekCalendarItem[];
   lang: Lang;
   title: string;
+  summary: string;
 }) {
-  const [expanded, setExpanded] = useState<number | null>(null);
   const days = buildWeekDays(weekStart, items);
   const today = new Date();
+  const { startHour, endHour } = timeBounds(items);
+  const gridHeight = (endHour - startHour) * HOUR_PX;
 
   return (
-    <section style={{ marginTop: 48 }}>
-      <h2 style={{ fontSize: 24, margin: "0 0 20px" }}>{title}</h2>
-      <div className="week-grid">
-        {days.map((day, i) => {
-          const isToday = sameCalendarDay(day.date, today);
-          const isExpanded = expanded === i;
-          const hiddenCount = isExpanded ? 0 : Math.max(0, day.items.length - VISIBLE_ITEMS_PER_DAY);
+    <section className="panel" style={{ padding: 0 }} aria-labelledby="wk-title">
+      <div className="wk-title">
+        <h2 id="wk-title">{title}</h2>
+        <span>{summary}</span>
+      </div>
 
-          return (
+      <div className="wk">
+        <div className="wk-row wk-head">
+          <div />
+          {days.map((day, i) => {
+            const isToday = sameCalendarDay(day.date, today);
+            const lines = day.items.filter((it) => !it.time);
+            return (
+              <div key={i} className="wk-cell" data-today={isToday || undefined}>
+                <div className="wk-dayname">
+                  {t(lang, DAY_KEYS[i])} <b className="num">{format(day.date, "d")}</b>
+                </div>
+                <div className="wk-lines">
+                  {lines.map((it) => (
+                    <DayLine key={`${it.type}-${it.id}`} item={it} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="wk-row wk-body">
+          <div className="wk-hours" aria-hidden="true">
+            {Array.from({ length: endHour - startHour }, (_, h) => (
+              <div key={h} className="num">
+                {pad(startHour + h)}:00
+              </div>
+            ))}
+          </div>
+          {days.map((day, i) => (
             <div
               key={i}
-              className="week-day"
-              // Collapsing is CSS-only: every chip is rendered, and the extras
-              // are hidden on wide screens until "+N more" is pressed. Phones
-              // show the whole day, so nothing is ever tucked away there.
-              data-collapsed={!isExpanded}
-              style={{
-                background: "var(--color-surface)",
-                borderRadius: "var(--radius-md)",
-                padding: "8px 6px",
-                minHeight: 90,
-                display: "flex",
-                flexDirection: "column",
-                gap: 5,
-                boxShadow: isToday ? "inset 0 0 0 1.5px var(--color-accent)" : undefined,
-              }}
+              className="wk-col"
+              data-today={sameCalendarDay(day.date, today) || undefined}
+              style={{ height: gridHeight }}
             >
-              <div className="week-day-head">
-                <div
-                  style={{
-                    fontSize: 12,
-                    color: "var(--color-neutral-600)",
-                  }}
-                >
-                  {t(lang, DAY_KEYS[i])}
-                </div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>{format(day.date, "d")}</div>
-              </div>
-              {day.items.map((item, idx) => (
-                <ItemChip
+              {layoutTimed(day.items).map(({ item, startMin, endMin, col, cols }) => (
+                <Link
                   key={`${item.type}-${item.id}`}
-                  item={item}
-                  extra={idx >= VISIBLE_ITEMS_PER_DAY}
-                />
-              ))}
-              {hiddenCount > 0 && (
-                <button
-                  type="button"
-                  className="week-more"
-                  onClick={() => setExpanded(i)}
+                  href={item.href}
+                  className="wk-block"
+                  data-narrow={cols > 1 || undefined}
+                  title={[`${item.time}${item.endTime ? `–${item.endTime}` : ""}`, item.courseName, item.label].join(" · ")}
                   style={{
-                    all: "unset",
-                    cursor: "pointer",
-                    fontSize: 11,
-                    color: "var(--color-accent)",
-                    padding: "2px 6px",
+                    top: ((startMin - startHour * 60) / 60) * HOUR_PX,
+                    height: ((endMin - startMin) / 60) * HOUR_PX - 4,
+                    insetInlineStart: `calc(${(col / cols) * 100}% + 4px)`,
+                    width: `calc(${100 / cols}% - 8px)`,
+                    borderInlineStartColor: item.color ?? "var(--color-accent)",
                   }}
                 >
-                  {t(lang, "moreCount", hiddenCount)}
-                </button>
-              )}
-              {day.items.length === 0 && (
-                <span style={{ fontSize: 11, color: "var(--color-neutral-500)" }}>
-                  {t(lang, "emptyDay")}
-                </span>
+                  <span className="num wk-time" dir="ltr">
+                    {item.time}
+                    {item.endTime ? `–${item.endTime}` : ""}
+                  </span>
+                  <span dir="auto" className="wk-name">
+                    <bdi>{item.courseName}</bdi>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="wk-list">
+        {days
+          .filter((day) => day.items.length > 0)
+          .map((day) => (
+            <div key={day.date.toISOString()} className="wk-list-day">
+              <div className="wk-dayname">
+                {t(lang, DAY_KEYS[day.date.getDay()])} <b className="num">{format(day.date, "d")}</b>
+              </div>
+              {day.items.map((it) =>
+                it.time ? (
+                  <Link key={`${it.type}-${it.id}`} href={it.href} className="wk-list-item">
+                    <span className="num" dir="ltr">
+                      {it.time}
+                    </span>
+                    <span dir="auto" className="clamp-3">
+                      <bdi>{it.courseName}</bdi>
+                    </span>
+                  </Link>
+                ) : (
+                  <DayLine key={`${it.type}-${it.id}`} item={it} />
+                ),
               )}
             </div>
-          );
-        })}
+          ))}
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { uploadPdf, deleteBlob } from "@/lib/blob";
 import { assertOwnsCourse, assertOwnsHomework, requireUser } from "@/lib/dal";
-import { MAX_NAME_LENGTH, MAX_NOTES_LENGTH, checkLength } from "@/lib/inputLimits";
+import { MAX_NAME_LENGTH, MAX_NOTES_LENGTH, assertReasonableDate, checkLength } from "@/lib/inputLimits";
 import { getValidAccessToken } from "@/lib/google/auth";
 import { recordHomeworkSync, clearHomeworkSync } from "@/lib/google/syncState";
 import { createTask, updateTask, deleteTask } from "@/lib/google/tasks";
@@ -24,7 +24,7 @@ function parseDueDate(raw: string): Date | null {
   if (Number.isNaN(d.getTime())) {
     throw new Error("Due date is not valid.");
   }
-  return d;
+  return assertReasonableDate(d, "Due date");
 }
 
 export async function createHomework(

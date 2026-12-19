@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { toggleHomework } from "@/app/actions/homework";
 import { CheckToggle } from "@/components/CheckToggle";
-import { formatDate, formatDayMonth, dueLabel, dueStatus } from "@/lib/format";
+import { formatDayMonth, dueLabel, dueStatus } from "@/lib/format";
 import { requireUser } from "@/lib/dal";
 import { getLang } from "@/lib/i18n/getLang";
 import { t } from "@/lib/i18n/t";
@@ -11,6 +11,8 @@ import { WeekLectures } from "@/components/WeekLectures";
 import { WeekNav } from "@/components/WeekNav";
 import { GoogleNotice } from "@/components/GoogleNotice";
 import { SemesterPace } from "@/components/SemesterPace";
+import { termWeek } from "@/lib/weekCalendar";
+import type { CourseWithChildren } from "@/lib/progress";
 import { resolveWeek } from "@/lib/weekNav";
 import { buildWeekView } from "@/lib/weekView";
 
@@ -59,66 +61,64 @@ export default async function WeekPage({
       : t(lang, "dueCountThatWeek", dueRows.length);
   const noSemester = isCurrentWeek ? t(lang, "noSemesterInProgress") : t(lang, "noSemesterThatWeek");
 
+  const weekOfTerm = semester ? termWeek(semester.startDate, semester.endDate, weekEnd) : null;
+
   return (
-    <div style={{ paddingTop: 52 }}>
+    <div style={{ paddingTop: 20, display: "flex", flexDirection: "column", gap: 16 }}>
       <GoogleNotice google={first(params.google)} error={first(params.error)} lang={lang} />
-      <div style={{ maxWidth: 660 }}>
-        <div
-          style={{
-            fontSize: 12,
-            color: "var(--color-accent)",
-            marginBottom: 9,
-          }}
-        >
-          {t(lang, "weekOf", range)}
+      <div className="week-head">
+        <div style={{ minWidth: 0 }}>
+          <div className="num" style={{ fontSize: 13, color: "var(--color-neutral-700)" }}>
+            {semester && weekOfTerm ? (
+              <>
+                {t(lang, "weekOfTerm", weekOfTerm.week, weekOfTerm.total)} · <bdi>{semester.name}</bdi>
+              </>
+            ) : (
+              noSemester
+            )}
+          </div>
+          <h1 style={{ fontSize: "clamp(30px,5vw,40px)", margin: "2px 0 0" }}>{range}</h1>
         </div>
         <WeekNav nav={nav} lang={lang} rangeLabel={range} />
-        <h1 style={{ fontSize: "clamp(38px,6vw,56px)", margin: "0 0 12px" }}>{headline}</h1>
-        <p style={{ fontSize: 16, color: "var(--color-neutral-600)", margin: 0 }}>
-          {semester
-            ? <><bdi>{semester.name}</bdi>{` · ${formatDate(semester.startDate, lang)} – ${formatDate(semester.endDate, lang)}`}</>
-            : noSemester}
-        </p>
       </div>
 
-      {fullSemester && (
-        <div style={{ marginTop: 28 }}>
-          <SemesterPace semester={fullSemester} now={now} lang={lang} />
-        </div>
-      )}
+      {fullSemester && <SemesterPace semester={fullSemester} now={now} lang={lang} />}
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
-          gap: 40,
-          marginTop: 42,
-        }}
-      >
-        <section>
-          <h2 style={{ fontSize: 24, margin: "0 0 4px" }}>
-            {isCurrentWeek ? t(lang, "dueThisWeek") : t(lang, "dueThatWeek")}
-          </h2>
-          <p style={{ fontSize: "12.5px", color: "var(--color-neutral-600)", margin: "0 0 20px" }}>
-            {!isCurrentWeek
-              ? t(lang, "dueBetween", range)
-              : overdueCount > 0
-                ? t(lang, "overdueFirst")
-                : t(lang, "byEndOfWeek")}
-          </p>
-          <div style={{ display: "flex", flexDirection: "column" }}>
+      <div className="week-main">
+        <div className="week-col">
+          <WeekCalendar
+            weekStart={weekStart}
+            items={calendarItems}
+            lang={lang}
+            title={isCurrentWeek ? t(lang, "weekAtAGlance") : t(lang, "weekAtAGlanceOther")}
+            summary={headline}
+          />
+
+          {fullSemester && fullSemester.courses.length > 0 && (
+            <section className="panel">
+              <div className="panel-title">
+                <h2>{t(lang, "coursesHeading")}</h2>
+              </div>
+              {fullSemester.courses.map((c) => (
+                <CourseRow key={c.id} course={c} />
+              ))}
+            </section>
+          )}
+        </div>
+        <div className="week-col">
+          <section className="panel">
+            <div className="panel-title">
+              <h2>{isCurrentWeek ? t(lang, "dueThisWeek") : t(lang, "dueThatWeek")}</h2>
+            </div>
+            <p className="panel-note">
+              {!isCurrentWeek
+                ? t(lang, "dueBetween", range)
+                : overdueCount > 0
+                  ? t(lang, "overdueFirst")
+                  : t(lang, "byEndOfWeek")}
+            </p>
             {dueRows.map((r) => (
-              <div
-                key={r.homeworkId}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 13,
-                  padding: 10,
-                  margin: "0 -10px",
-                  borderRadius: "var(--radius-md)",
-                }}
-              >
+              <div key={r.homeworkId} className="side-row">
                 <CheckToggle
                   action={toggleHomework}
                   id={r.homeworkId}
@@ -128,80 +128,73 @@ export default async function WeekPage({
                   labelWhenUnchecked={`${t(lang, "markDone")}: ${r.name}`}
                 />
                 <Link href={`/courses/${r.courseId}`} className="row-link" style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: "14.5px" }}><bdi>{r.name}</bdi></span>
-                  <span
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                      fontSize: "11.5px",
-                      color: "var(--color-neutral-600)",
-                      marginTop: 3,
-                    }}
-                  >
-                    <span
-                      style={{
-                        flex: "none",
-                        width: 7,
-                        height: 7,
-                        borderRadius: "50%",
-                        background: r.courseColor ?? "var(--color-accent)",
-                      }}
-                    />
-                    <bdi>{r.courseName}</bdi>
+                  <span className="side-name clamp-3" title={r.name}><bdi>{r.name}</bdi></span>
+                  <span className="side-sub">
+                    <span className="wk-dot" style={{ background: r.courseColor ?? "var(--color-accent)", borderRadius: "50%", marginTop: 0 }} />
+                    <span className="side-sub-text clamp-3"><bdi>{r.courseName}</bdi></span>
                   </span>
                 </Link>
-                <span
-                  style={{
-                    flex: "none",
-                    fontSize: "11.5px",
-                    color:
-                      dueStatus(r.dueDate) === "overdue" ? "var(--color-accent-2)" : "var(--color-neutral-600)",
-                  }}
-                >
+                <span className="chip num" data-status={dueStatus(r.dueDate)}>
                   {dueLabel(r.dueDate, lang)}
                 </span>
               </div>
             ))}
-          </div>
-          {dueRows.length === 0 && (
-            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
-              {isCurrentWeek ? t(lang, "emptyDue") : t(lang, "nothingDueThatWeek")}
-            </p>
-          )}
-        </section>
+            {dueRows.length === 0 && (
+              <p className="panel-note">{isCurrentWeek ? t(lang, "emptyDue") : t(lang, "nothingDueThatWeek")}</p>
+            )}
+          </section>
 
-        <section>
-          <h2 style={{ fontSize: 24, margin: "0 0 4px" }}>
-            {isCurrentWeek ? t(lang, "lecturesThisWeek") : t(lang, "lecturesThatWeek")}
-          </h2>
-          {semester && (
-            <p style={{ fontSize: "12.5px", color: "var(--color-neutral-600)", margin: "0 0 20px" }}>
-              {t(lang, "scheduledBetween", range)}
-            </p>
-          )}
-          <WeekLectures rows={lectureRows} lang={lang} now={now} />
-          {lectureRows.length === 0 && (
-            <p style={{ fontSize: 14, color: "var(--color-neutral-600)" }}>
-              {!semester
-                ? noSemester
-                : isCurrentWeek
-                  ? t(lang, "emptyLectures")
-                  : t(lang, "emptyLecturesThatWeek")}
-            </p>
-          )}
-        </section>
+          <section className="panel">
+            <div className="panel-title">
+              <h2>{isCurrentWeek ? t(lang, "lecturesThisWeek") : t(lang, "lecturesThatWeek")}</h2>
+            </div>
+            <WeekLectures rows={lectureRows} lang={lang} now={now} />
+            {lectureRows.length === 0 && (
+              <p className="panel-note">
+                {!semester
+                  ? noSemester
+                  : isCurrentWeek
+                    ? t(lang, "emptyLectures")
+                    : t(lang, "emptyLecturesThatWeek")}
+              </p>
+            )}
+          </section>
+
+        </div>
       </div>
-
-      <WeekCalendar
-        // Keyed by week so a day expanded with "+N more" doesn't stay expanded
-        // on the next week.
-        key={weekStart.toISOString()}
-        weekStart={weekStart}
-        items={calendarItems}
-        lang={lang}
-        title={isCurrentWeek ? t(lang, "weekAtAGlance") : t(lang, "weekAtAGlanceOther")}
-      />
     </div>
+  );
+}
+
+const SEGMENT_LIMIT = 16;
+
+/** A course with one square per lecture (a plain bar past 16) and its counts. */
+function CourseRow({ course }: { course: CourseWithChildren }) {
+  const total = course.lectures.length;
+  const watched = course.lectures.filter((l) => l.watched).length;
+  const hwDone = course.homework.filter((h) => h.completed).length;
+  const color = course.color ?? "var(--color-accent)";
+  return (
+    <Link href={`/courses/${course.id}`} className="row-link course-row">
+      <span className="course-name clamp-3" dir="auto" title={course.name}>
+        <bdi>{course.name}</bdi>
+      </span>
+      <span className="course-squares" aria-hidden="true">
+        {total <= SEGMENT_LIMIT ? (
+          Array.from({ length: total }, (_, i) => (
+            <span key={i} style={i < watched ? { background: color } : { border: "1.5px solid var(--color-divider)" }} />
+          ))
+        ) : (
+          <span className="course-bar">
+            <span style={{ width: `${(watched / total) * 100}%`, background: color }} />
+          </span>
+        )}
+      </span>
+      <span className="num course-count">
+        <bdi dir="ltr">
+          {watched}/{total} · {hwDone}/{course.homework.length}
+        </bdi>
+      </span>
+    </Link>
   );
 }

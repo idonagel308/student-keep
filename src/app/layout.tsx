@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { Source_Serif_4, Noto_Serif_Hebrew } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono, IBM_Plex_Sans_Hebrew } from "next/font/google";
 import "./globals.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SettingsTrigger } from "@/components/SettingsTrigger";
@@ -11,22 +11,27 @@ import { getLang } from "@/lib/i18n/getLang";
 import { t } from "@/lib/i18n/t";
 import { getCurrentUser } from "@/lib/dal";
 
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
+const plexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
   subsets: ["latin"],
-  weight: ["400", "600"],
-  style: ["normal", "italic"],
+  weight: ["400", "500", "600"],
 });
 
-// Used for dir="rtl" (Hebrew) — swapped from Frank Ruhl Libre for a
-// cleaner, more contemporary serif with the same full Hebrew coverage.
-const notoSerifHebrew = Noto_Serif_Hebrew({
-  variable: "--font-hebrew-serif",
+// Figures, times and meta lines.
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+// Used for dir="rtl" (Hebrew); drawn to sit beside Plex Sans.
+const plexHebrew = IBM_Plex_Sans_Hebrew({
+  variable: "--font-plex-hebrew",
   subsets: ["latin", "hebrew"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600"],
 });
 
-export const viewport: Viewport = { themeColor: "#f3f2f2" };
+export const viewport: Viewport = { themeColor: "#f2f1ed" };
 
 export const metadata: Metadata = {
   title: "Student Keep",
@@ -57,14 +62,14 @@ export default async function RootLayout({
     <html
       lang={lang}
       dir={dir}
-      className={`${sourceSerif.variable} ${notoSerifHebrew.variable}`}
+      className={`${plexSans.variable} ${plexMono.variable} ${plexHebrew.variable}`}
       suppressHydrationWarning
     >
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        <header className="nav" style={{ maxWidth: 1120, margin: "0 auto", width: "100%" }}>
+        <header className="nav" style={{ maxWidth: 1280, margin: "0 auto", width: "100%" }}>
           <Link href="/" className="nav-brand">
             {t(lang, "brand")}
           </Link>
@@ -76,7 +81,7 @@ export default async function RootLayout({
         </header>
         <main
           style={{
-            maxWidth: 1120,
+            maxWidth: 1280,
             margin: "0 auto",
             width: "100%",
             flex: 1,
@@ -87,7 +92,7 @@ export default async function RootLayout({
         </main>
         <footer
           style={{
-            maxWidth: 1120,
+            maxWidth: 1280,
             margin: "0 auto",
             width: "100%",
             padding: "0 22px 28px",

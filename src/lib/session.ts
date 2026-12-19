@@ -11,6 +11,9 @@ import { cookies } from "next/headers";
 // doesn't break local dev.)
 const SESSION_COOKIE = "__Host-session";
 const SESSION_DAYS = 30;
+// Binds the token to this app, so a JWT signed with the same secret elsewhere is not accepted.
+const ISSUER = "student-keep";
+const AUDIENCE = "student-keep-session";
 
 // HS256 needs a secret with enough entropy to resist offline brute force;
 // 32 raw bytes is the usual minimum recommendation. This checks encoded
@@ -23,6 +26,11 @@ function getKey() {
   const secret = process.env.SESSION_SECRET;
   if (!secret) {
     throw new Error("SESSION_SECRET is not set.");
+  }
+  // The .env.example value is public, so a copied-unchanged env file would
+  // sign sessions with a known key.
+  if (secret.includes("generate_a_random")) {
+    throw new Error("SESSION_SECRET is still the .env.example placeholder. Generate a real random secret.");
   }
   if (secret.length < MIN_SESSION_SECRET_LENGTH) {
     throw new Error(
@@ -41,6 +49,8 @@ export async function encrypt(payload: SessionPayload, expiresAt: Date) {
   return new SignJWT({ userId: payload.userId, tokenVersion: payload.tokenVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
+    .setIssuer(ISSUER)
+    .setAudience(AUDIENCE)
     .setExpirationTime(expiresAt)
     .sign(getKey());
 }
@@ -52,6 +62,8 @@ export async function decrypt(
   try {
     const { payload } = await jwtVerify(token, getKey(), {
       algorithms: ["HS256"],
+      issuer: ISSUER,
+      audience: AUDIENCE,
     });
     const userId = payload.userId;
     const tokenVersion = payload.tokenVersion;

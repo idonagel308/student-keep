@@ -43,6 +43,9 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     errorTitle: "Something went wrong",
     errorBody: "The page couldn't be loaded or the change couldn't be saved.",
     errorRetry: "Try again",
+    notFoundTitle: "Page not found",
+    notFoundBody: "This page doesn't exist, or it isn't yours.",
+    notFoundHome: "Back to this week",
     colorIndigo: "Indigo",
     colorRed: "Red",
     colorAmber: "Amber",
@@ -217,6 +220,8 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
 
     // This week
     weekOf: (s) => `Week of ${s}`,
+    weekOfTerm: (w, total) => `Week ${w} of ${total}`,
+    coursesHeading: "Courses",
     dueThisWeek: "Due this week",
     lecturesThisWeek: "Lectures this week",
     overdueCount: (n) => `${n} ${n === 1 ? "thing is" : "things are"} overdue`,
@@ -365,6 +370,9 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     errorTitle: "משהו השתבש",
     errorBody: "לא הצלחנו לטעון את העמוד או לשמור את השינוי.",
     errorRetry: "לנסות שוב",
+    notFoundTitle: "העמוד לא נמצא",
+    notFoundBody: "העמוד הזה לא קיים, או שהוא לא שלכם.",
+    notFoundHome: "חזרה לשבוע הנוכחי",
     colorIndigo: "אינדיגו",
     colorRed: "אדום",
     colorAmber: "ענבר",
@@ -531,6 +539,8 @@ export const dictionary: Record<Lang, Record<string, DictValue>> = {
     doneOn: (d) => `הושלם · ${d}`,
 
     weekOf: (s) => `שבוע ${s}`,
+    weekOfTerm: (w, total) => `שבוע ${w} מתוך ${total}`,
+    coursesHeading: "קורסים",
     dueThisWeek: "להגשה השבוע",
     lecturesThisWeek: "הרצאות השבוע",
     overdueCount: (n) => (n === 1 ? "משימה אחת באיחור" : `${n} משימות באיחור`),

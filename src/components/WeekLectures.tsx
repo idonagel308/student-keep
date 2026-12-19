@@ -37,40 +37,19 @@ export function WeekLectures({ rows, lang, now }: { rows: WeekLectureRow[]; lang
   const days = groupByCalendarDay(rows, (r) => r.scheduledDate);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+    <div className="side-days">
       {days.map((day) => {
         const isToday = sameCalendarDay(day.date, now);
         return (
           <div key={day.date.toISOString()}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                gap: 8,
-                paddingBottom: 6,
-                borderBottom: "1px solid var(--color-neutral-300)",
-              }}
-            >
-              <h3 style={{ fontSize: 16, margin: 0 }}>{t(lang, DAY_KEYS[day.date.getDay()])}</h3>
-              <span style={{ fontSize: "12.5px", color: "var(--color-neutral-600)" }}>
-                {formatDayMonth(day.date, lang)}
-              </span>
-              {isToday && (
-                <span
-                  style={{
-                    fontSize: 12,
-                    color: "var(--color-accent)",
-                  }}
-                >
-                  {t(lang, "today")}
-                </span>
-              )}
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              {day.rows.map((l) => (
-                <LectureItem key={l.lectureId} l={l} lang={lang} />
-              ))}
-            </div>
+            <h3 className="side-day">
+              {t(lang, DAY_KEYS[day.date.getDay()])}
+              <span className="num">{formatDayMonth(day.date, lang)}</span>
+              {isToday && <span className="side-today">{t(lang, "today")}</span>}
+            </h3>
+            {day.rows.map((l) => (
+              <LectureItem key={l.lectureId} l={l} lang={lang} />
+            ))}
           </div>
         );
       })}
@@ -81,82 +60,30 @@ export function WeekLectures({ rows, lang, now }: { rows: WeekLectureRow[]; lang
 function LectureItem({ l, lang }: { l: WeekLectureRow; lang: Lang }) {
   const lectureName = l.title || t(lang, "lectureNumber", l.number);
   return (
-    <div style={{ padding: "12px 10px", margin: "0 -10px", borderRadius: "var(--radius-md)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
-        <CheckToggle
-          action={toggleLecture}
-          id={l.lectureId}
-          courseId={l.courseId}
-          checked={l.watched}
-          labelWhenChecked={`${t(lang, "markUnwatched")}: ${lectureName}`}
-          labelWhenUnchecked={`${t(lang, "markWatched")}: ${lectureName}`}
-        />
-        <Link href={`/courses/${l.courseId}`} className="row-link" style={{ flex: 1, minWidth: 0 }}>
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontSize: 12,
-              color: "var(--color-neutral-600)",
-            }}
-          >
-            <span
-              style={{
-                flex: "none",
-                width: 7,
-                height: 7,
-                borderRadius: "50%",
-                background: l.courseColor ?? "var(--color-accent)",
-              }}
-            />
+    <div className="side-row">
+      <CheckToggle
+        action={toggleLecture}
+        id={l.lectureId}
+        courseId={l.courseId}
+        checked={l.watched}
+        labelWhenChecked={`${t(lang, "markUnwatched")}: ${lectureName}`}
+        labelWhenUnchecked={`${t(lang, "markWatched")}: ${lectureName}`}
+      />
+      <Link href={`/courses/${l.courseId}`} className="row-link" style={{ flex: 1, minWidth: 0 }}>
+        <span className="side-name"><bdi>{lectureName}</bdi></span>
+        <span className="side-sub">
+          <span className="wk-dot" style={{ background: l.courseColor ?? "var(--color-accent)", borderRadius: 2, marginTop: 0 }} />
+          <span className="side-sub-text clamp-3">
             <bdi>{l.courseName}</bdi>
+            {l.timeLabel && (
+              <>
+                {" · "}
+                <bdi className="num" dir="ltr">{l.timeLabel}</bdi>
+              </>
+            )}
           </span>
-          <span style={{ display: "block", fontSize: "14.5px", marginTop: 4 }}><bdi>{lectureName}</bdi></span>
-          {l.timeLabel && (
-            <span
-              style={{
-                display: "block",
-                fontSize: "11.5px",
-                color: "var(--color-neutral-600)",
-                marginTop: 2,
-                fontFeatureSettings: "'tnum' 1",
-              }}
-            >
-              <bdi dir="ltr">{l.timeLabel}</bdi>
-            </span>
-          )}
-        </Link>
-        <span
-          style={{
-            flex: "none",
-            fontSize: "11.5px",
-            color: "var(--color-neutral-500)",
-            fontFeatureSettings: "'tnum' 1",
-          }}
-        >
-          {l.watchedCount}/{l.totalCount}
         </span>
-      </div>
-      <div
-        style={{
-          height: 5,
-          borderRadius: 99,
-          background: "var(--color-neutral-300)",
-          overflow: "hidden",
-          marginBlockStart: 11,
-          marginInlineStart: 36,
-        }}
-      >
-        <div
-          style={{
-            width: `${l.totalCount ? (l.watchedCount / l.totalCount) * 100 : 0}%`,
-            height: "100%",
-            background: l.courseColor ?? "var(--color-accent)",
-            borderRadius: 99,
-          }}
-        />
-      </div>
+      </Link>
     </div>
   );
 }
