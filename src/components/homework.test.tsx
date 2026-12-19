@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { HomeworkItem } from "./HomeworkItem";
-import { render } from "@/test/dom";
+import { buttonByText, click, render } from "@/test/dom";
 
 vi.mock("@/app/actions/homework", () => ({
   updateHomework: vi.fn(),
@@ -35,5 +35,13 @@ describe("a homework item's due line", () => {
   it("drops the overdue warning once the work is done", async () => {
     const c = await render(<HomeworkItem hw={hw({ completed: true })} lang="en" />);
     expect(c.textContent).not.toContain("overdue");
+  });
+});
+
+describe("deleting homework", () => {
+  it("is offered inside the edit dialog", async () => {
+    const c = await render(<HomeworkItem hw={hw({})} lang="en" />);
+    await click(c.querySelector('button[aria-label="Edit Set 1"]')!);
+    expect(buttonByText("Delete", document.body)).toBeTruthy();
   });
 });

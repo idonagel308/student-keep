@@ -8,7 +8,7 @@ import { SemesterForm } from "@/components/forms/SemesterForm";
 import { DeleteButton } from "@/components/DeleteButton";
 import { ProgressBar } from "@/components/ProgressBar";
 import { SemesterPace } from "@/components/SemesterPace";
-import { EditIcon, DeleteIcon, PlusIcon } from "@/components/icons";
+import { EditIcon, PlusIcon } from "@/components/icons";
 import { courseProgress } from "@/lib/progress";
 import { formatDate, formatDateInput } from "@/lib/format";
 import { requireUser } from "@/lib/dal";
@@ -209,14 +209,15 @@ export default async function SemesterPage({
                       lectureEndTime: c.lectureEndTime,
                       lectureIntervalWeeks: c.lectureIntervalWeeks,
                     }}
-                  />
-                  <DeleteButton
-                    action={deleteCourse}
-                    hidden={{ id: c.id, semesterId: semester.id }}
-                    label={<DeleteIcon />}
-                    ariaLabel={`${t(lang, "delete")} ${c.name}`}
-                    className="btn btn-icon btn-ghost-danger"
-                    confirmMessage={t(lang, "deleteCourseConfirm")}
+                    footer={
+                      <DeleteButton
+                        action={deleteCourse}
+                        hidden={{ id: c.id, semesterId: semester.id }}
+                        label={t(lang, "deleteCourse")}
+                        className="btn btn-ghost-danger"
+                        confirmMessage={t(lang, "deleteCourseConfirm")}
+                      />
+                    }
                   />
                 </div>
               </div>
