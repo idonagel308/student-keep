@@ -129,6 +129,15 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
               triggerClassName="btn btn-ghost"
               triggerAriaLabel={`${t(lang, "edit")} ${hw.name}`}
               lang={lang}
+              footer={
+                <DeleteButton
+                  action={deleteHomework}
+                  hidden={{ id: hw.id, courseId: hw.courseId }}
+                  label={t(lang, "delete")}
+                  className="btn btn-ghost-danger"
+                  confirmMessage={t(lang, "deleteHomeworkConfirm")}
+                />
+              }
               initial={{
                 id: hw.id,
                 name: hw.name,
@@ -138,14 +147,6 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
                 assignmentFileName: hw.assignmentFileName,
                 answerFileName: hw.answerFileName,
               }}
-            />
-            <DeleteButton
-              action={deleteHomework}
-              hidden={{ id: hw.id, courseId: hw.courseId }}
-              label={t(lang, "delete")}
-              ariaLabel={`${t(lang, "delete")} ${hw.name}`}
-              className="btn btn-ghost-danger"
-              confirmMessage={t(lang, "deleteHomeworkConfirm")}
             />
           </div>
         </div>
