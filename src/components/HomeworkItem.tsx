@@ -57,8 +57,10 @@ export function HomeworkItem({ hw, lang }: { hw: Homework; lang: Lang }) {
               <bdi>{hw.name}</bdi>
             </h3>
             {hw.dueDate && (
-              <span style={{ fontSize: 12, color: dueColors[dueStatus(hw.dueDate)] }}>
-                {formatDate(hw.dueDate, lang)} · {dueLabel(hw.dueDate, lang)}
+              // Finished work keeps its date but stops warning.
+              <span style={{ fontSize: 12, color: hw.completed ? dueColors.upcoming : dueColors[dueStatus(hw.dueDate)] }}>
+                {formatDate(hw.dueDate, lang)}
+                {!hw.completed && <> · {dueLabel(hw.dueDate, lang)}</>}
               </span>
             )}
           </div>
