@@ -1,10 +1,23 @@
 import "server-only";
 
+import { isIP } from "node:net";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 8;
+
+class RateLimitError extends Error {}
+
+/**
+ * Message safe to show an anonymous caller: the limiter's own text, never a
+ * database or driver error.
+ */
+export function limiterErrorMessage(err: unknown) {
+  if (err instanceof RateLimitError) return err.message;
+  console.error("[rateLimit] limiter failed");
+  return "Please try again later.";
+}
 
 /**
  * Counts one attempt against `key` and throws once it exceeds `maxAttempts`
@@ -37,7 +50,7 @@ export async function checkRateLimit(key: string, maxAttempts = MAX_ATTEMPTS) {
     update: { count: { increment: 1 } },
   });
   if (row.count > maxAttempts) {
-    throw new Error("Too many attempts. Please try again in a few minutes.");
+    throw new RateLimitError("Too many attempts. Please try again in a few minutes.");
   }
 }
 
@@ -53,12 +66,13 @@ export async function recordAttempt(key: string, success: boolean) {
  * Client IP for keying anonymous limits. x-real-ip is set by the platform
  * (Vercel) and can't be supplied by the client there; otherwise take the
  * rightmost x-forwarded-for hop - the one our nearest proxy appended -
- * never the leftmost, which the client controls.
+ * never the leftmost, which the client controls. Only real IP addresses are
+ * accepted, so a header can't put arbitrary text into a limiter key.
  */
 export async function getClientIp() {
   const h = await headers();
   const real = h.get("x-real-ip")?.trim();
-  if (real) return real;
-  const hops = h.get("x-forwarded-for")?.split(",");
-  return hops?.at(-1)?.trim() || "unknown";
+  if (real && isIP(real)) return real;
+  const hop = h.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  return hop && isIP(hop) ? hop : "unknown";
 }

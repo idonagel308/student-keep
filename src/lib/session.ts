@@ -24,6 +24,11 @@ function getKey() {
   if (!secret) {
     throw new Error("SESSION_SECRET is not set.");
   }
+  // The .env.example value is public, so a copied-unchanged env file would
+  // sign sessions with a known key.
+  if (secret.includes("generate_a_random")) {
+    throw new Error("SESSION_SECRET is still the .env.example placeholder. Generate a real random secret.");
+  }
   if (secret.length < MIN_SESSION_SECRET_LENGTH) {
     throw new Error(
       `SESSION_SECRET is too short (${secret.length} chars). Generate a real random secret — see .env.example.`

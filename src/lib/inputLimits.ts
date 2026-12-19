@@ -3,6 +3,14 @@ export const MAX_NAME_LENGTH = 200;
 export const MAX_NOTES_LENGTH = 5000;
 export const MAX_CREDITS = 1000;
 
+/**
+ * Signup / request-access email. No whitespace or control characters, so the
+ * value can't smuggle extra lines into the owner's Telegram message.
+ */
+export function isValidEmail(email: string): boolean {
+  return email.includes("@") && email.length <= 254 && !/[\s\p{Cc}]/u.test(email);
+}
+
 /** Throws if `value` is longer than `max` characters. */
 export function checkLength(value: string | null, max: number, label: string): string | null {
   if (value !== null && value.length > max) {

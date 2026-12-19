@@ -2,7 +2,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+const hdrs = vi.hoisted(() => ({ current: new Headers() }));
+vi.mock("next/headers", () => ({ headers: async () => hdrs.current }));
 
 // Minimal in-memory stand-in for the rate_limits table.
 type Row = { key: string; count: number; windowAt: Date };
@@ -33,9 +34,12 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { checkRateLimit, recordAttempt } from "./rateLimit";
+import { checkRateLimit, recordAttempt, getClientIp, limiterErrorMessage } from "./rateLimit";
 
-beforeEach(() => rows.clear());
+beforeEach(() => {
+  rows.clear();
+  hdrs.current = new Headers();
+});
 
 describe("checkRateLimit", () => {
   it("allows 8 attempts, then blocks the 9th", async () => {
@@ -61,5 +65,33 @@ describe("checkRateLimit", () => {
     for (let i = 0; i < 8; i++) await checkRateLimit("k2");
     await recordAttempt("k2", true);
     await expect(checkRateLimit("k2")).resolves.toBeUndefined();
+  });
+});
+
+describe("getClientIp", () => {
+  it("uses a valid x-real-ip, else the rightmost forwarded hop, else 'unknown'", async () => {
+    hdrs.current = new Headers({ "x-real-ip": " 203.0.113.9 ", "x-forwarded-for": "1.1.1.1, 2.2.2.2" });
+    expect(await getClientIp()).toBe("203.0.113.9");
+    hdrs.current = new Headers({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" });
+    expect(await getClientIp()).toBe("2.2.2.2");
+    hdrs.current = new Headers();
+    expect(await getClientIp()).toBe("unknown");
+  });
+
+  it("ignores header values that are not IP addresses (bounded key, no spoofed text)", async () => {
+    hdrs.current = new Headers({ "x-real-ip": "x".repeat(5000), "x-forwarded-for": "not-an-ip" });
+    expect(await getClientIp()).toBe("unknown");
+  });
+});
+
+describe("limiterErrorMessage", () => {
+  it("passes the limiter's own message, hides everything else", async () => {
+    for (let i = 0; i < 8; i++) await checkRateLimit("m");
+    const limit = await checkRateLimit("m").catch((e) => e);
+    expect(limiterErrorMessage(limit)).toContain("Too many attempts");
+    expect(limiterErrorMessage(new Error("Invalid `prisma.rateLimit.upsert()` invocation: index row size"))).toBe(
+      "Please try again later."
+    );
+    expect(limiterErrorMessage("boom")).toBe("Please try again later.");
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkLength, parseColor, parseCreditValue, MAX_CREDITS } from "./inputLimits";
+import { isValidEmail, checkLength, parseColor, parseCreditValue, MAX_CREDITS } from "./inputLimits";
 
 describe("checkLength", () => {
   it("passes null and short values, rejects long ones", () => {
@@ -27,5 +27,19 @@ describe("parseCreditValue", () => {
     expect(() => parseCreditValue("1e308", "Credits")).toThrow();
     expect(() => parseCreditValue(String(MAX_CREDITS + 1), "Credits")).toThrow();
     expect(() => parseCreditValue("abc", "Credits")).toThrow();
+  });
+});
+
+describe("isValidEmail", () => {
+  it("accepts a normal address", () => {
+    expect(isValidEmail("a@b.co")).toBe(true);
+  });
+  it("rejects missing @, over 254 chars, and any whitespace or control character", () => {
+    expect(isValidEmail("nope")).toBe(false);
+    expect(isValidEmail("a@" + "b".repeat(253))).toBe(false);
+    expect(isValidEmail("a@b.c\nApprove: https://evil.example")).toBe(false);
+    expect(isValidEmail("a@b.c\r")).toBe(false);
+    expect(isValidEmail("a b@c.d")).toBe(false);
+    expect(isValidEmail("a@b.c\u2028x")).toBe(false);
   });
 });
