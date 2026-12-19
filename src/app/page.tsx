@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { toggleHomework } from "@/app/actions/homework";
 import { CheckToggle } from "@/components/CheckToggle";
-import { formatDate, formatDayMonth, dueLabel, dueStatus } from "@/lib/format";
+import { formatDayMonth, dueLabel, dueStatus } from "@/lib/format";
 import { requireUser } from "@/lib/dal";
 import { getLang } from "@/lib/i18n/getLang";
 import { t } from "@/lib/i18n/t";
