@@ -62,6 +62,8 @@
   --radius-md: 2px;
   --radius-lg: 4px;
 
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
   --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent);
   --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
@@ -229,6 +231,13 @@ a.row-link:hover {
   border: 1px solid transparent;
   padding: var(--space-2) calc(var(--space-3) * 1.2);
   border-radius: var(--radius-md);
+  transition: transform 160ms var(--ease-out);
+}
+/* A press gives a little: the control answers the moment it is touched. */
+.btn:active:not(:disabled),
+.check-box:active,
+.card-dashed:active {
+  transform: scale(0.97);
 }
 .btn svg {
   display: block;
@@ -466,7 +475,8 @@ textarea.input {
   color: var(--color-accent);
   transition:
     border-color 0.2s ease,
-    background 0.2s ease;
+    background 0.2s ease,
+    transform 160ms var(--ease-out);
 }
 .card-dashed:hover {
   border-color: var(--color-accent);
@@ -583,7 +593,7 @@ label.file-drop {
   background: transparent;
   cursor: pointer;
   color: var(--color-bg);
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 160ms var(--ease-out);
 }
 .check-box:hover {
   border-color: var(--color-accent);
@@ -619,6 +629,7 @@ label.file-drop {
   /* a fixed dark scrim: the neutral ramp flips in dark mode */
   background: rgb(20 18 17 / 0.55);
   overflow-y: auto;
+  animation: dialog-fade 180ms var(--ease-out);
 }
 .dialog {
   width: min(480px, 100%);
@@ -636,6 +647,18 @@ label.file-drop {
   max-height: calc(100vh - 2 * var(--space-8));
   max-height: calc(100dvh - 2 * var(--space-8));
   overflow-y: auto;
+  animation: dialog-rise 180ms var(--ease-out);
+}
+@keyframes dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 .dialog:focus {
   outline: none;
@@ -857,4 +880,34 @@ a.week-nav-label {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+  /* Gentler, not zero: dialogs still fade, without the scale. */
+  .dialog-backdrop,
+  .dialog {
+    animation-name: dialog-fade;
+    animation-duration: 120ms !important;
+  }
+}
+
+/* — theme button icon: sun and moon crossfade — */
+.theme-icon {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+}
+.theme-icon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+}
+.theme-icon[data-next="dark"] .theme-icon-sun,
+.theme-icon[data-next="light"] .theme-icon-moon {
+  opacity: 0;
+  transform: scale(0.8);
+  filter: blur(3px);
 }
