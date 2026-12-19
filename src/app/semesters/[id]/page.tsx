@@ -139,7 +139,9 @@ export default async function SemesterPage({
                         }}
                       />
                     )}
-                    <bdi style={{ fontWeight: 600, fontSize: 19 }}>{c.name}</bdi>
+                    <span className="clamp-3" title={c.name} style={{ fontWeight: 600, fontSize: 19 }}>
+                      <bdi>{c.name}</bdi>
+                    </span>
                     {c.courseNumber && (
                       <span style={{ fontSize: 12, color: "var(--color-neutral-600)" }}>
                         <bdi>{c.courseNumber}</bdi>

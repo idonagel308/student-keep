@@ -75,6 +75,12 @@ describe("destructive buttons", () => {
   });
 });
 
+describe("long names", () => {
+  it("are held to three lines on a course card, with the full name on hover", async () => {
+    expect(await semester()).toMatch(/class="clamp-3" title="Algebra"/);
+  });
+});
+
 describe("layout", () => {
   it("puts homework before the long lecture list on the course page", async () => {
     const html = await course();
