@@ -58,11 +58,11 @@ export function SemesterPace({
       {/* The bar repeats the headline in a picture: black is done, the amber
           stretch is the gap to the marker, the marker is where you should be. */}
       <div className="pace-bar" aria-hidden="true">
-        <div className="num pace-marker-label" style={{ insetInlineStart: `${duePct}%` }}>
+        <div className="num pace-marker-label" data-end={duePct > 75 || undefined} style={duePct > 75 ? undefined : { insetInlineStart: `${duePct}%` }}>
           {t(lang, "expectedBy", pace.due)}
         </div>
         <div className="pace-track">
-          <div className="pace-done" style={{ width: `${donePct}%` }} />
+          <div className="pace-done" style={{ "--done": donePct / 100 } as React.CSSProperties} />
           {behind && <div className="pace-gap" style={{ insetInlineStart: `${donePct}%`, width: `${duePct - donePct}%` }} />}
         </div>
         <div className="pace-marker" style={{ insetInlineStart: `${duePct}%` }} />

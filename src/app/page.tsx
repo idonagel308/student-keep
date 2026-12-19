@@ -61,7 +61,7 @@ export default async function WeekPage({
       : t(lang, "dueCountThatWeek", dueRows.length);
   const noSemester = isCurrentWeek ? t(lang, "noSemesterInProgress") : t(lang, "noSemesterThatWeek");
 
-  const weekOfTerm = semester ? termWeek(semester.startDate, semester.endDate, weekStart) : null;
+  const weekOfTerm = semester ? termWeek(semester.startDate, semester.endDate, weekEnd) : null;
 
   return (
     <div style={{ paddingTop: 20, display: "flex", flexDirection: "column", gap: 16 }}>
@@ -85,15 +85,27 @@ export default async function WeekPage({
       {fullSemester && <SemesterPace semester={fullSemester} now={now} lang={lang} />}
 
       <div className="week-main">
-        <WeekCalendar
-          weekStart={weekStart}
-          items={calendarItems}
-          lang={lang}
-          title={isCurrentWeek ? t(lang, "weekAtAGlance") : t(lang, "weekAtAGlanceOther")}
-          summary={headline}
-        />
+        <div className="week-col">
+          <WeekCalendar
+            weekStart={weekStart}
+            items={calendarItems}
+            lang={lang}
+            title={isCurrentWeek ? t(lang, "weekAtAGlance") : t(lang, "weekAtAGlanceOther")}
+            summary={headline}
+          />
 
-        <div className="week-side">
+          {fullSemester && fullSemester.courses.length > 0 && (
+            <section className="panel">
+              <div className="panel-title">
+                <h2>{t(lang, "coursesHeading")}</h2>
+              </div>
+              {fullSemester.courses.map((c) => (
+                <CourseRow key={c.id} course={c} />
+              ))}
+            </section>
+          )}
+        </div>
+        <div className="week-col">
           <section className="panel">
             <div className="panel-title">
               <h2>{isCurrentWeek ? t(lang, "dueThisWeek") : t(lang, "dueThatWeek")}</h2>
@@ -148,16 +160,6 @@ export default async function WeekPage({
             )}
           </section>
 
-          {fullSemester && fullSemester.courses.length > 0 && (
-            <section className="panel">
-              <div className="panel-title">
-                <h2>{t(lang, "coursesHeading")}</h2>
-              </div>
-              {fullSemester.courses.map((c) => (
-                <CourseRow key={c.id} course={c} />
-              ))}
-            </section>
-          )}
         </div>
       </div>
     </div>

@@ -736,6 +736,10 @@ label.file-drop {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+/* Plex Mono has no Hebrew; keep the figures aligned in Plex Sans Hebrew instead. */
+[dir="rtl"] .num {
+  font-family: var(--font-body);
+}
 
 /* "This week": a time grid on wide screens, a day list on phones. */
 .wk {
@@ -904,7 +908,7 @@ label.file-drop {
   gap: 16px;
   align-items: start;
 }
-.week-side {
+.week-col {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -939,6 +943,26 @@ label.file-drop {
   margin-top: 2px;
   font-size: 13px;
   color: var(--color-neutral-700);
+}
+.side-day {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.side-days > div:first-child .side-day {
+  margin-top: 0;
+}
+.side-day .num {
+  font-weight: 400;
+  color: var(--color-neutral-700);
+}
+.side-today {
+  font-weight: 400;
+  color: var(--color-accent);
 }
 /* Due date: amber when it is today, red when overdue, quiet otherwise. */
 .chip {
@@ -1053,6 +1077,16 @@ label.file-drop {
 [dir="rtl"] .pace-marker-label {
   transform: translateX(50%);
 }
+/* Near the end of the bar the label right-aligns instead of running off the panel. */
+.pace-marker-label[data-end] {
+  inset-inline-end: 0;
+  transform: none;
+}
+@media (max-width: 520px) {
+  .pace-headline {
+    font-size: 24px;
+  }
+}
 .pace-track {
   position: relative;
   height: 16px;
@@ -1063,10 +1097,15 @@ label.file-drop {
 }
 .pace-done {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
+  inset: 0;
   background: var(--color-text);
-  transition: width 0.7s var(--ease-out);
+  /* scaleX, not width: it animates on the compositor. */
+  transform: scaleX(var(--done));
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--ease-out);
+}
+[dir="rtl"] .pace-done {
+  transform-origin: 100% 50%;
 }
 .pace-gap {
   position: absolute;
