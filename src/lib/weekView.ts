@@ -35,7 +35,7 @@ export type DueRow = {
 };
 
 /** What the list renders, plus the start time used only for sorting. */
-export type LectureRow = WeekLectureRow & { startTime: string | null };
+export type LectureRow = WeekLectureRow & { startTime: string | null; endTime: string | null };
 
 export type WeekView = {
   /** The semester shown in the subtitle: the most recent one overlapping the week. */
@@ -113,6 +113,7 @@ export function buildWeekView(
           watched: l.watched,
           scheduledDate: l.scheduledDate,
           startTime: time.startTime,
+          endTime: time.endTime,
           timeLabel: formatTimeRange(time),
           watchedCount,
           totalCount: c.lectures.length,
@@ -149,6 +150,7 @@ export function buildWeekView(
       courseName: l.courseName,
       label: l.title || lectureLabel(l.number),
       time: l.startTime,
+      endTime: l.endTime,
       href: `/courses/${l.courseId}`,
       color: l.courseColor,
     })),

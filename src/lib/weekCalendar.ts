@@ -10,6 +10,8 @@ export type WeekCalendarItem = {
   label: string;
   /** Optional "HH:MM" start time - used to order a day's items and shown on the chip. */
   time?: string | null;
+  /** Optional "HH:MM" end time; with `time` it sizes a lecture block in the week grid. */
+  endTime?: string | null;
   href: string;
   color: string | null;
 };
@@ -75,4 +77,29 @@ export function groupByCalendarDay<T>(
     else groups.push({ date, rows: [row] });
   }
   return groups;
+}
+
+/** Whole hours the week grid spans: 08:00-18:00, widened to fit any timed item. */
+export function timeBounds(items: WeekCalendarItem[]): { startHour: number; endHour: number } {
+  let startHour = 8;
+  let endHour = 18;
+  for (const item of items) {
+    if (!item.time) continue;
+    const start = timeToMinutes(item.time);
+    const end = item.endTime ? Math.max(timeToMinutes(item.endTime), start + 1) : start + 60;
+    startHour = Math.min(startHour, Math.floor(start / 60));
+    endHour = Math.max(endHour, Math.ceil(end / 60));
+  }
+  return { startHour, endHour };
+}
+
+const DAY_MS = 86_400_000;
+
+/** Which week of the term `now` is in (1-based, kept inside the term) and how many weeks it has. */
+export function termWeek(start: Date, end: Date, now: Date): { week: number; total: number } {
+  const days = (a: Date, b: Date) =>
+    Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / DAY_MS);
+  const total = Math.max(1, Math.ceil(days(start, end) / 7));
+  const week = Math.min(total, Math.max(1, Math.floor(days(start, now) / 7) + 1));
+  return { week, total };
 }
