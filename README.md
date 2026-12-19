@@ -66,8 +66,8 @@ choose yourself.
   credits, Google connection and sync toggles, and account deletion
   (removes everything you own, including uploaded files and synced Google
   items; no undo).
-- **Privacy note** — a public, bilingual page at `/privacy`, linked from
-  signup and every footer.
+- **Privacy note and terms** — public, bilingual pages at `/privacy` and
+  `/terms`, linked from every footer (the privacy note also from signup).
 
 ## Stack
 
@@ -127,7 +127,7 @@ settings for production (they are never read from `.env` in production).
 
 | Variable | Required | Where to get it |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | Your Postgres connection string (pooled, if your provider distinguishes). On Neon: project → Connect → copy the connection string. |
+| `DATABASE_URL` | Yes | Your Postgres connection string (pooled, if your provider distinguishes). On Neon: project → Connect → copy the connection string. `sslmode=require` (or `prefer`/`verify-ca`) is upgraded to `verify-full` at runtime, so the full certificate check stays explicit. |
 | `DIRECT_URL` | Yes | Same as above, but the **unpooled** connection — used for running migrations. If your provider only gives you one string, use it for both. |
 | `R2_ACCOUNT_ID` | Recommended | Cloudflare dashboard → R2 → shown on the R2 overview page. |
 | `R2_ACCESS_KEY_ID` | Recommended | Cloudflare dashboard → R2 → Manage API Tokens → Create API Token, scoped to **Object Read & Write** on your bucket. Shown once when created. |
@@ -229,7 +229,11 @@ Things worth knowing:
 
 - While the consent screen is in **Testing** mode, only people added under
   **Test users** can connect, and every connection stops working after 7
-  days. Publish the app to stop that: see `GOOGLE-PRODUCTION.md`.
+  days. Publish the app to stop that: see `GOOGLE-PRODUCTION.md`. The live
+  deployment is published **In production** but unverified: connecting shows
+  "Google hasn't verified this app", so click **Go to … (unsafe)**, then tick
+  both permission boxes. Unverified apps are limited to 100 users. Don't
+  switch back to Testing, or the 7-day limit returns.
 - Google limits how fast one user can send requests (its Calendar API
   reports this as a 403 "rateLimitExceeded"). Calls are paced and retried
   with growing waits, so a big semester can take several seconds to sync. If a
@@ -253,11 +257,12 @@ Things worth knowing:
 (timed events, exam dates, self-healing updates), so treat this section as
 the source of truth.
 
-## Privacy
+## Privacy and terms
 
 The public privacy note lives at `/privacy` (content in
 `src/lib/privacyContent.ts`, English and Hebrew) and is linked from the
-sign-up form and every page footer. If a feature starts storing or sending
+sign-up form and every page footer. The terms of use live at `/terms`
+(`src/lib/termsContent.ts`); both pages share `src/components/LegalPage.tsx`. If a feature starts storing or sending
 new kinds of data, update that file and its date in the same change.
 Deleting a course, semester or account also deletes the uploaded PDFs and
 the Google Calendar events/Tasks the app created (`src/lib/cleanup.ts`).
@@ -319,9 +324,17 @@ I built Student Keep by directing Claude Code, Anthropic's AI coding agent. Clau
   concurrent submissions can't reuse it (`src/lib/signupCode.ts`).
 - Login and signup are rate-limited using a database table (not
   in-memory), since serverless functions don't share memory between
-  invocations. Login is limited per IP + email, with a looser per-account
-  cap, so a stranger can't lock the real owner out. Expired rows are purged
+  invocations. Login is limited per IP + email, per IP across all emails, and with a
+  looser per-account cap, so a stranger can't lock the real owner out.
+  Impossible emails and over-long passwords are refused before any limiter
+  or database work. Expired rows are purged
   because their keys contain IPs and emails.
+- Session cookies are signed JWTs with a fixed issuer and audience, and no
+  session is signed or accepted while `SESSION_SECRET` is still the
+  `.env.example` placeholder. Google
+  tokens are always stored encrypted; there is no plaintext fallback.
+- Per-user caps (50 semesters, 200 courses) and a 2000–2100 date range keep
+  bad input from filling the database or Google.
 - Responses carry a strict Content-Security-Policy, HSTS, and the usual
   clickjacking/sniffing headers (`next.config.ts`).
 - Anything that lives outside the database (uploaded PDFs, Google events and
