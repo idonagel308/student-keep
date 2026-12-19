@@ -617,6 +617,16 @@ label.file-drop {
   transition: width 0.3s ease;
 }
 
+/* A very long name keeps its card a normal height; the full name is in the
+   title tooltip and on the page itself. */
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
 /* — dialog — */
 .dialog-backdrop {
   position: fixed;
