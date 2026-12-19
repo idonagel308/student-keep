@@ -77,7 +77,7 @@ describe("destructive buttons", () => {
 
 describe("long names", () => {
   it("are held to three lines on a course card, with the full name on hover", async () => {
-    expect(await semester()).toMatch(/class="clamp-3" title="Algebra"/);
+    expect(await semester()).toMatch(/class="clamp-3" dir="auto" title="Algebra"/);
   });
 });
 

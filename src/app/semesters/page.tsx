@@ -34,7 +34,7 @@ function SemesterCard({ s, lang }: { s: SemesterWithCourses; lang: Lang }) {
             >
               {t(lang, "semesterKicker")}
             </div>
-            <div className="clamp-3" title={s.name} style={{ fontWeight: 600, fontSize: 22, lineHeight: 1.1 }}><bdi>{s.name}</bdi></div>
+            <div className="clamp-3" dir="auto" title={s.name} style={{ fontWeight: 600, fontSize: 22, lineHeight: 1.1 }}><bdi>{s.name}</bdi></div>
             <div style={{ fontSize: 12, color: "var(--color-neutral-600)", marginTop: 5 }}>
               {formatDate(s.startDate, lang)} – {formatDate(s.endDate, lang)}
             </div>
